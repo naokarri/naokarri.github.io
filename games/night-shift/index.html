@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Night Shift</title>
+<script src="../../cab.js" data-game="night-shift"></script>
 <meta name="claude:search" content="A retro pixel-art stealth and torch game. You are the only night guard in a museum whose exhibits wake at midnight, and each follows its own rule: a statue that freezes in torchlight, a stuffed fox that only moves when lit, armour that steps when you step. Punch the watch clocks every hour and last seven nights. Top-down, dark dithered lighting with real shadows. Mouse and keyboard, or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -187,7 +188,7 @@ const dust=(x,y,n,c)=>{for(let i=0;i<n;i++)fx.push({x,y,vx:rnd(-50,50),vy:rnd(-6
 const homeOf=k=>at2(...EX[k].home);
 function spawn(k,i){const e={k,x:0,y:0,face:1,wake:3+i*2.2,pose:0,step:0,froz:0,t:rnd(9),lit:0,go:false};if(k==='lady'){e.f=1;Object.assign(e,{x:FRAMES[1].x,y:FRAMES[1].y,reach:0,t2:0})}else{Object.assign(e,homeOf(k));if(k==='statue'&&i&&ex.some(o=>o.k==='statue'))Object.assign(e,at2(2,2,7,5));e.hx=e.x;e.hy=e.y}return e}
 function newGuard(){const q=at2(1,1,7,5);p={x:q.x,y:q.y,vx:0,vy:0,a:-1.57,torch:true,bat:maxBat(),flat:false,nerve:nerves(),inv:0,step:0,punch:0,fl:2+u('bulb'),noise:0,mv:0,face:1}}
-function startNight(){newGuard();ex=[];night(run.night).e.forEach((k,i)=>ex.push(spawn(k,i)));fx=[];pops=[];hour=0;ht=0;miss=0;got=0;task=null;shake=0;danger=0;flashT=0;fld=flood(p.x,p.y);camX=p.x-VW/2;camY=p.y-H/2;ring();save('run',run);setMode('night');say(run.night===1?(touch?'Left thumb walks, right thumb aims the torch.':'WASD to walk, mouse to aim the torch. Follow the yellow arrow.'):'',7)}
+function startNight(){newGuard();ex=[];night(run.night).e.forEach((k,i)=>ex.push(spawn(k,i)));fx=[];pops=[];hour=0;ht=0;miss=0;got=0;task=null;shake=0;danger=0;flashT=0;fld=flood(p.x,p.y);camX=p.x-VW/2;camY=p.y-H/2;ring();save('run',run);setMode('night');say(run.night===1?(touch?'Left thumb walks, right thumb aims the torch.':'Hold J to shine your torch and keep your aim as you walk. Follow the yellow arrow.'):'',7)}
 const say=(s,t=5)=>{tip=s;tipT=s?t:0};
 function ring(){const[c,r]=roomAt(p.x,p.y),far=STATIONS.filter(s=>(s!==task)&&Math.abs(s.c-c)+Math.abs(s.r-r)>=(run.night>3?1:1)&&!(s.c===c&&s.r===r));task=pick(far);task.done=false;sfx('bell');if(!calm)bolt=.5;const L=ex.find(e=>e.k==='lady');if(L&&rnd()<.6){const o=FRAMES.findIndex(f=>f.c===task.c&&f.r===task.r&&f.x>task.x);if(o>=0&&Math.hypot(FRAMES[o].x-p.x,FRAMES[o].y-p.y)>120)moveLady(L,o)}}
 function moveLady(e,o){if(o===undefined){const L=FRAMES.map((f,i)=>i).filter(i=>i!==e.f&&Math.hypot(FRAMES[i].x-p.x,FRAMES[i].y-p.y)>110);o=pick(L)}e.f=o;e.x=FRAMES[o].x;e.y=FRAMES[o].y;e.t2=.3;e.lit=0;e.reach=0}
@@ -278,7 +279,7 @@ function hud(){const l=HOUR-ht;text(hour===0?'Midnight':hour+' am',7,13,20,'#fbe
 const labels=()=>{$('mSnd').textContent='Sound: '+(snd?'on':'off');$('mScan').textContent='Scanlines: '+(scan?'on':'off')};
 function setMode(m){mode=m;for(const k of['title','note','menu'])$(k).hidden=m!==k;$('stage').classList.toggle('play',m==='night');$('pad').hidden=!(touch&&m==='night');runB=false;if(m!=='night')st.forEach((q,i)=>{q.on=false;q.x=q.y=0;$('s'+i).hidden=true});size()}
 function pause(){if(mode==='night'){setMode('menu');$('mT').textContent='Tea break';$('mP').textContent=`Night ${run.night}, ${hour?hour+' am':'midnight'}. Leaving now means starting this night again.`;$('mGo').textContent='Back to work';$('mGo').onclick=pause;labels()}else if(mode==='menu'&&$('mGo').onclick===pause)setMode('night')}
-function home(){run=freshRun();newGuard();ex=[spawn('statue',0),spawn('fox',1),spawn('armour',2)];Object.assign(ex[0],at2(0,1,5,5));Object.assign(ex[1],at2(0,1,10,3));Object.assign(ex[2],at2(0,1,3,5));ex[1].y+=10;ex.forEach(e=>e.wake=0);const r=load('run',null);$('cont').hidden=!r||(r.night===1&&!r.last);if(r)$('cont').textContent=`Continue at night ${r.night}`;const b=load('best',0);$('keys').textContent=(touch?'Left thumb walks, right thumb aims. Run, torch and flash are buttons.':'WASD to walk, mouse to aim, click or F for the torch, Shift to run, Space for a camera flash, Esc to pause.')+(b?` Nights survived: ${b}.`:'');setMode('title')}
+function home(){run=freshRun();newGuard();ex=[spawn('statue',0),spawn('fox',1),spawn('armour',2)];Object.assign(ex[0],at2(0,1,5,5));Object.assign(ex[1],at2(0,1,10,3));Object.assign(ex[2],at2(0,1,3,5));ex[1].y+=10;ex.forEach(e=>e.wake=0);const r=load('run',null);$('cont').hidden=!r||(r.night===1&&!r.last);if(r)$('cont').textContent=`Continue at night ${r.night}`;const b=load('best',0);$('keys').textContent=(touch?'Left thumb walks, right thumb aims. Run, torch and flash are buttons.':'Joystick to walk, hold J for the torch, K to run, L for a camera flash.')+(b?` Nights survived: ${b}.`:'');setMode('title')}
 $('start').onclick=()=>{audio();run=freshRun();notePage()};$('cont').onclick=()=>{audio();run=load('run',null)||freshRun();notePage()};$('mQuit').onclick=home;$('mSnd').onclick=()=>{snd=!snd;save('snd',snd);audio();labels()};$('mScan').onclick=()=>{scan=!scan;save('scan',scan);labels()};
 addEventListener('keydown',e=>{if(mode==='night'&&/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'||e.code==='KeyP')pause();if(mode!=='night')return;if(e.code==='KeyF')toggle();if(e.code==='Space')flash()});
 addEventListener('keyup',e=>keys[e.code]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(mode==='night')pause()});
@@ -296,7 +297,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:load('run',null)}));if(ho
 window.nightshift={tick,render,toggle,flash,flood,clear,st,freshRun,begin(n,kit={}){run=freshRun();run.night=n;run.kit=kit;startNight()},setRun(v){runB=v},GW,TS,FRAMES,STATIONS,map,get s(){return{mode,run,p,ex,task,hour,ht,miss,got}}}
 }
 </script>
-<a id="arcadeBack" href="../../index.html" hidden style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#100c1ad9;color:#fbeed3;font:15px/1 'Pixelify Sans',ui-monospace,monospace;padding:9px 14px;text-decoration:none;box-shadow:0 0 0 2px #000">&larr; Arcade</a>
-<script>(function(){var inPlayer=false;try{inPlayer=window.parent!==window&&!!window.parent.document.getElementById('player')}catch(e){}if(!inPlayer)document.getElementById('arcadeBack').hidden=false})();</script>
 </body>
 </html>

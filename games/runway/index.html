@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Runway</title>
+<script src="../../cab.js" data-game="runway"></script>
 <meta name="claude:search" content="A frantic retro pixel-art fashion show game. Grab clothes off a moving rail backstage, dress five models before they are called, dye pieces, mend torn seams and slap away a rival's thieving hand, then watch your collection walk the catwalk in front of critics who each want something different. Six shows, a lookbook that keeps your outfits. Click, drag or tap.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -41,7 +42,7 @@ button{font:inherit;color:inherit;border:0;min-height:44px;cursor:pointer;paddin
 #title{background:none;justify-content:flex-end}.dock{width:100%;background:var(--ink);padding:18px 16px 20px;display:grid;gap:13px;justify-items:center;text-align:center}.dock h1{font-size:clamp(80px,16vmin,144px);text-shadow:0 .05em 0 var(--pink)}.dock p{max-width:62ch}.dim{color:#d4b8cc;font-size:16px}
 </style>
 <section id="title" class="over"><div class="dock"><h1>Runway</h1><p>You have inherited a fashion house called Moth, one rail of unsold clothes, and a rival across the corridor. Six shows. Five models each. They are walking whether they are dressed or not.</p>
-  <div class="row"><button class="go" id="start">Open the rail</button><button id="cont" hidden></button><button id="bookB" hidden>Lookbook</button></div><p class="dim">Pick clothes off the rail and drop them on a model. Click a model to take something off or mend a tear.</p></div></section>
+  <div class="row"><button class="go" id="start">Open the rail</button><button id="cont" hidden></button><button id="bookB" hidden>Lookbook</button></div><p class="dim">Pick clothes off the rail and drop them on a model. Press J on a model to take something off or mend a tear.</p></div></section>
 <style>
 #page h2{font-size:clamp(44px,8vw,66px)}#looks{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%;max-width:1000px}.look{margin:0;background:#efe2d4;color:#2a1828;padding:6px 6px 8px;width:122px}.look canvas{width:110px;height:176px;image-rendering:pixelated;display:block}.look figcaption{font:400 21px/1 "Jersey 10",monospace;text-align:center}
 #rev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;width:100%;max-width:920px}#picks{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.pick{width:230px;padding:14px;display:grid;gap:4px;text-align:left}.pick b{font:400 27px/1 "Jersey 10",monospace;color:var(--gold)}.pick[aria-pressed=true]{background:var(--gold);color:var(--ink)}.pick[aria-pressed=true] b{color:var(--ink)}
@@ -186,7 +187,7 @@ const SHOWS=[
  {n:'After hours',v:'A department store window',c:['two','soft','calm'],goal:7.1,t:102,rip:1,thief:1,d:'The whole high street can see in. Three critics from here on.'},
  {n:'Second act',v:'The opera house',c:['less','odd','one'],goal:7.2,t:100,rip:1.3,thief:1.3,d:'Red velvet, gold boxes, and an audience that has already eaten.'},
  {n:'The big tent',v:'The capital',c:['more','less','clash'],goal:7.4,t:98,rip:1.5,thief:1.5,d:'One critic wants more. One wants less. You have five outfits, so please somebody with each.'}];
-const HELP={needle:{n:'Fast needle',d:'Tears are mended with one click'},door:{n:'Loyal doorman',d:'Crull’s arm visits half as often'},dye:{n:'Quick dye',d:'The dye pots take a second, not three'},time:{n:'A longer overture',d:'Twelve more seconds before the first call'},stock:{n:'Cousin’s van',d:'Six more pieces on the rail'},glue:{n:'Good thread',d:'Half as many torn seams'},charm:{n:'Front row champagne',d:'Every critic adds half a point'}};
+const HELP={needle:{n:'Fast needle',d:'Tears are mended with one stitch'},door:{n:'Loyal doorman',d:'Crull’s arm visits half as often'},dye:{n:'Quick dye',d:'The dye pots take a second, not three'},time:{n:'A longer overture',d:'Twelve more seconds before the first call'},stock:{n:'Cousin’s van',d:'Six more pieces on the rail'},glue:{n:'Good thread',d:'Half as many torn seams'},charm:{n:'Front row champagne',d:'Every critic adds half a point'}};
 const has=k=>!!run?.help.includes(k);
 
 /* ================= sound ================= */
@@ -210,7 +211,7 @@ const loopL=()=>Math.max(rail.length*GAP,W+GAP*2),railX=q=>{const L=loopL();retu
 function stockRail(S){const hues=[...HUES].sort(()=>rnd()-.5).slice(0,5),mk=(slot,n)=>{const ks=Object.keys(SH).filter(k=>SH[k].s===slot);return Array.from({length:n},(_,i)=>({k:ks[(i+(rnd(9)|0))%ks.length],c:i<3&&slot==='shoes'?hues[i]:pick(hues),p:rnd()<(S.c.includes('clash')?.55:.36)&&slot!=='shoes'?pick(['stripe','check','dots','floral','sequin']):'plain'}))};
   const e=has('stock')?1:0;let a=[...mk('top',6+e),...mk('bottom',6+e),...mk('dress',5+e),...mk('coat',5+e),...mk('shoes',7+e),...mk('head',6+e)];a=a.sort(()=>rnd()-.5);a.forEach((q,i)=>q.pos=i*GAP);sh.hues=hues;return a}
 function backstage(){sh={...SHOWS[run.show]};rail=stockRail(sh);off=0;held=null;paused=false;arm=null;armT=rnd(12,16);ripT=rnd(20,26);fx=[];pops=[];cur=0;const X=has('time')?12:0;left=sh.t+X;models=Array.from({length:5},(_,i)=>({m:(i+run.show)%5,look:{},torn:null,out:0,call:sh.t*(.4+i*.15)+X,x:MX(i)}));
-  const want=sh.c.includes('one')||sh.c.includes('two')?sh.hues.slice(0,3):[...HUES].sort(()=>rnd()-.5).slice(0,3);pots=want.map((c,i)=>({c,x:357,y:133+i*40,q:null,t:0}));say(run.show===0?'Click something on the rail, then click a model. Or drag it across.':sh.d);setMode('back');sfx('call');panelUI(true)}
+  const want=sh.c.includes('one')||sh.c.includes('two')?sh.hues.slice(0,3):[...HUES].sort(()=>rnd()-.5).slice(0,3);pots=want.map((c,i)=>({c,x:357,y:133+i*40,q:null,t:0}));say(run.show===0?'Press J to pick something off the rail, then J again on a model.':sh.d);setMode('back');sfx('call');panelUI(true)}
 const say=s=>{tipS=s;$('tip').textContent=s};
 const elapsed=()=>sh.t+(has('time')?12:0)-left;
 
@@ -237,7 +238,7 @@ function tick(){const dt=STEP;T+=dt;for(const f of fx){f.t+=dt;f.vy+=200*dt;f.x+
   left-=dt;const L=loopL();off=((off+dt*(17+push*150))%L+L)%L;for(const o of pots)if(o.t>0&&(o.t-=dt)<=0)sfx('done');
   models.forEach((M,i)=>{if(!M.out&&elapsed()>=M.call){M.out=.01;M.fin=true;sfx('call');if(M.torn)M.bad=true;if(cur===i)cur=models.findIndex(m=>!m.out);if(cur<0)cur=4;panelUI(true)}if(M.out){M.out+=dt;M.x-=dt*(70+M.out*60)}});
   if(sh.thief){if(!arm){if((armT-=dt)<=0){const v=rail.filter(q=>{const x=railX(q);return x>90&&x<330});if(v.length){arm={q:pick(v),t:0,T:2.6};sfx('steal');say('Crull’s assistant is on the rail. Slap that hand.')}else armT=2}}else{arm.t+=dt*(arm.back?-2.2:1);if(arm.back){if(arm.t<=0)arm=null}else if(arm.t>=arm.T+.25){rail.splice(rail.indexOf(arm.q),1);pop(clamp(railX(arm.q),60,340),76,'Stolen: '+SH[arm.q.k].n,'#ff8cb4',14);sfx('bad');arm.gone=true;arm.back=true;arm.x=railX(arm.q);arm.t=arm.T;armT=rnd(12,17)*(has('door')?2:1)/sh.thief}}}
-  if(sh.rip&&(ripT-=dt)<=0){const v=models.filter(M=>!M.out&&!M.torn&&pcs(M.look).length>1&&M.call-elapsed()>5);if(v.length){const M=pick(v);M.torn=pick(SLOTS.filter(s=>M.look[s]&&s!=='shoes'&&s!=='head'))||SLOTS.find(s=>M.look[s]);M.st=0;sfx('rip');pop(M.x,MY+16,'Rrrip!','#ff8cb4',17);say('A seam has gone. Click that model '+(has('needle')?'once':'three times')+' to mend it.')}ripT=rnd(11,17)*(has('glue')?2:1)/sh.rip}
+  if(sh.rip&&(ripT-=dt)<=0){const v=models.filter(M=>!M.out&&!M.torn&&pcs(M.look).length>1&&M.call-elapsed()>5);if(v.length){const M=pick(v);M.torn=pick(SLOTS.filter(s=>M.look[s]&&s!=='shoes'&&s!=='head'))||SLOTS.find(s=>M.look[s]);M.st=0;sfx('rip');pop(M.x,MY+16,'Rrrip!','#ff8cb4',17);say('A seam has gone. Point at that model and press J '+(has('needle')?'once':'three times')+' to mend it.')}ripT=rnd(11,17)*(has('glue')?2:1)/sh.rip}
   if(left<=0||models.every(M=>M.out>1.6))curtain()}
 
 /* ================= the walk ================= */
@@ -319,7 +320,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:load('run',null)}));if(ho
 window.runway={tick,render,SH,CR,SLOTS,SHOWS,rate,compose,railX,down,up,show(n,help){run=freshRun();run.show=n;run.help=help||[];backstage()},mouse,get s(){return{mode,run,sh,rail,models,pots,held,left,arm,walk,el:elapsed()}}}
 }
 </script>
-<a id="arcadeBack" href="../../index.html" hidden style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#100c1ad9;color:#fbeed3;font:15px/1 'Pixelify Sans',ui-monospace,monospace;padding:9px 14px;text-decoration:none;box-shadow:0 0 0 2px #000">&larr; Arcade</a>
-<script>(function(){var inPlayer=false;try{inPlayer=window.parent!==window&&!!window.parent.document.getElementById('player')}catch(e){}if(!inPlayer)document.getElementById('arcadeBack').hidden=false})();</script>
 </body>
 </html>

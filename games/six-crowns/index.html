@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Six Crowns</title>
+<script src="../../cab.js" data-game="six-crowns"></script>
 <meta name="claude:search" content="A pixel-art arena boss-rush roguelite. Pick a weapon, fight six crowned bosses one after another in a sand colosseum, dodge bullet patterns, and choose one of three upgrades after every wave. After the sixth crown an endless mode sends bosses in pairs. Plays with keyboard and mouse, gamepad or touch. Warm sunset sand palette, chunky pixel sprites, chiptune music.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -592,7 +593,7 @@ function deal(){
     const q=pool.splice(rnd(pool.length)|0,1)[0];if(!q)break;c.push({...q,tag:u(q.id)?`Owned ${u(q.id)} of ${q.m}`:'New'})}
   hand=c;store.set('run',{...run,cards:true});showCards()}
 function showCards(){setMode('cards');$('cardsT').textContent=run.wave<=7?`${run.wave-1} of 6 crowns taken`:`Wave ${run.wave-1} cleared`;
-  $('picks').replaceChildren(...hand.map((c,i)=>{const b=document.createElement('button');b.className='card'+(c.rare?' rare':'');const t=(k,s)=>{const e=document.createElement(k);e.textContent=s;return e};b.append(icon(c.id,c.rare?'#ffcf3f':c.skill?'#5ff2dd':'#fbeed3'),t('b',c.n),t('span',c.d),t('small',c.tag+(touch?'':` · press ${i+1}`)));b.onclick=()=>take(i);return b}));
+  $('picks').replaceChildren(...hand.map((c,i)=>{const b=document.createElement('button');b.className='card'+(c.rare?' rare':'');const t=(k,s)=>{const e=document.createElement(k);e.textContent=s;return e};b.append(icon(c.id,c.rare?'#ffcf3f':c.skill?'#5ff2dd':'#fbeed3'),t('b',c.n),t('span',c.d),t('small',c.tag+(touch?'':'')));b.onclick=()=>take(i);return b}));
   $('reroll').textContent=run.rr?'Redraw cards (1 left)':'No redraws left';$('reroll').disabled=!run.rr;cardAt=T}
 let cardAt=0;
 function take(i){const c=hand[i];if(!c||mode!=='cards'||T-cardAt<.35)return;audioOn();sfx('card');if(c.id==='evo')run.evo=true;else if(c.skill)run.skill=c.id;else{run.ups[c.id]=u(c.id)+1;if(c.id==='heart')run.hp=Math.min(maxHp(),run.hp+2)}startWave()}
@@ -614,7 +615,7 @@ function menu(){
   $('arms').replaceChildren(...Object.entries(ARMS).map(([id,a])=>{const b=document.createElement('button');b.className='arm';b.id='arm-'+id;b.setAttribute('role','radio');b.setAttribute('aria-checked',opt.weapon===id);const n=document.createElement('b'),d=document.createElement('span');n.textContent=a.n;d.textContent=a.d;b.append(weaponIcon(id),n,d);b.onclick=()=>{opt.weapon=id;saveOpt();audioOn();sfx('card');menu();$('arm-'+id).focus()};return b}));
   $('diff').textContent=opt.easy?'Difficulty: relaxed, 8 hearts':'Difficulty: gladiator, 5 hearts';
   const r=store.get('run',null);$('cont').hidden=!r;if(r)$('cont').textContent=`Continue at wave ${r.wave}`;
-  const best=store.get('best',null);$('keys').textContent=(touch?'Drag on the left to move. You aim and fire by yourself.':'WASD move, mouse aims, hold click to fire, Space dash, E skill, Esc pause')+(best?`. Best ${best.score.toLocaleString('en-GB')}`:'')}
+  const best=store.get('best',null);$('keys').textContent=(touch?'Drag on the left to move. You aim and fire by yourself.':'Joystick moves, J fires at the nearest enemy, K dashes, L uses your skill, Esc pauses')+(best?`. Best ${best.score.toLocaleString('en-GB')}`:'')}
 $('diff').onclick=()=>{opt.easy=!opt.easy;saveOpt();menu()};
 $('start').onclick=()=>begin(newRun(opt.weapon,opt.easy));
 function resumeRun(r){audioOn();const c=r.cards;delete r.cards;run=r;if(c){p=p||{x:200,y:190,hawks:[],orb:[],ch:1,ab:0,inv:0,aim:0};deal()}else begin(r)}
@@ -656,10 +657,8 @@ function boot(d){size();menu();if(d?.run&&!store.get('run',null))store.set('run'
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:store.get('run',null)||(run&&mode!=='end'?run:null)}));
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 // small hook for automated playtests
-window.sixCrowns={get s(){return{mode,p,foes,eb,hz,run,T,keys,mouse,introT,after,stick}},tick,take,dash,useSkill,begin,newRun,deal,render,setTouch(v){touch=v;size()},finish}
+window.sixCam=()=>camX;window.sixCrowns={get s(){return{mode,p,foes,eb,hz,run,T,keys,mouse,introT,after,stick}},tick,take,dash,useSkill,begin,newRun,deal,render,setTouch(v){touch=v;size()},finish}
 }
 </script>
-<a id="arcadeBack" href="../../index.html" hidden style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#100c1ad9;color:#fbeed3;font:15px/1 'Pixelify Sans',ui-monospace,monospace;padding:9px 14px;text-decoration:none;box-shadow:0 0 0 2px #000">&larr; Arcade</a>
-<script>(function(){var inPlayer=false;try{inPlayer=window.parent!==window&&!!window.parent.document.getElementById('player')}catch(e){}if(!inPlayer)document.getElementById('arcadeBack').hidden=false})();</script>
 </body>
 </html>

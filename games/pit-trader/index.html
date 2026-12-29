@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Pit Trader</title>
+<script src="../../cab.js" data-game="pit-trader"></script>
 <meta name="claude:search" content="A retro pixel-art arcade game about working on a 1980s trading floor. Run between shouting brokers, buy low and sell high in oil, coffee, wheat and gold, react to news on the ticker, fill client phone orders, shove rivals and avoid margin calls and the compliance officer. Ten trading days with profit targets, bonuses and upgrades. Dark dithered lighting and ink-outlined characters. Keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -248,7 +249,7 @@ function floor(dt){const day=run?run.day:1;
 function risk(dt){const e=equity(),x=expo(),trip=(5.6+u('trust'))*e;if(e<=0&&x>0){drag('bust');return}
   if(x>trip){if(call<=0){call=9+6*u('nerve');shake=7;sfx('alarm')}const was=Math.ceil(call);call-=dt;if(Math.ceil(call)<was)sfx('alarm');if(call<=0)drag('margin')}else if(call>0){call=0;pop(p.x,p.y-36,'Margin met','#5ff2dd',14)}}
 function coach(){hint='';if(run.day>1){if(run.day===10&&left>60&&!run.pos.some(q=>q<0))hint='You can sell what you do not own. If the price falls, buy it back cheaper.';else if(run.day===2&&spy.on>0)hint='The man by the door sells tomorrow’s headline today. It is not legal.';return}
-  const held=run.pos.findIndex(q=>q);if(stats.deals===0)hint='Teal bubbles sell to you. Walk up to one and '+(touch?'tap Deal':'press Space')+' to buy.';else if(feed[0]&&feed[0].t<7)hint=`News moves prices. ${GOODS[feed[0].i].n} should ${feed[0].dir>0?'climb, so buy it before brokers catch up':'drop, so sell it before brokers catch up'}.`;
+  const held=run.pos.findIndex(q=>q);if(stats.deals===0)hint='Teal bubbles sell to you. Walk up to one and '+(touch?'tap Deal':'press J')+' to buy.';else if(feed[0]&&feed[0].t<7)hint=`News moves prices. ${GOODS[feed[0].i].n} should ${feed[0].dir>0?'climb, so buy it before brokers catch up':'drop, so sell it before brokers catch up'}.`;
   else if(phones.some(f=>f.ring>0))hint='A phone is ringing. Clients pay a fee if you bring them what they ask for.';else if(order)hint=`Hold ${order.n} ${GOODS[order.i].n.toLowerCase()}, then come back to a phone.`;
   else if(held>=0){const q=run.pos[held],d=(px[held].p-run.avg[held])*q;hint=d>0?`You are up on ${GOODS[held].n.toLowerCase()}. Find a ${q>0?'red bubble to sell':'teal bubble to buy it back'}, or clear at the desk.`:`Paid ${Math.round(run.avg[held])}, now ${Math.round(px[held].p)}. Wait for a better price, or cut the loss.`}else hint='Compare each bubble with the board. Buy under the market, sell over it.'}
 function demo(){for(const b of brokers){if(b.q){b.q.t+=STEP;if(b.q.t>b.q.l){b.q=null;b.w=rnd(.7,2)}}else if((b.w-=STEP)<=0){const i=rnd(4)|0,s=rnd()<.5?1:-1;b.q={g:i,side:s,px:Math.round(px[i].p*(1-s*gauss()*.03)),lots:5,t:0,l:rnd(3,6)}}}tick4+=STEP;if(tick4>.25){tick4-=.25;px.forEach((q,i)=>stepPrice(q,GOODS[i],1.3))}
@@ -346,7 +347,7 @@ const labels=()=>{$('mSnd').textContent='Sound: '+(snd?'on':'off');$('mScan').te
 function setMode(m){mode=m;for(const k of['title','report','menu'])$(k).hidden=m!==k;$('pad').hidden=!(touch&&m==='day');if(m!=='day'){stick.on=false;stick.x=stick.y=0;$('stick').hidden=true}size()}
 function begin(r){audio();run=r;if(r.rep&&r.rep.day===r.day-1&&r.wares){setup();showReport()}else startDay();document.activeElement?.blur()}
 function pause(){if(mode==='day'&&!out0){setMode('menu');$('mT').textContent='Tea break';$('mP').textContent=`Day ${run.day}, ${dayInfo(run.day).n.toLowerCase()}. ${RANK[run.rank]}, ${run.strikes} of 3 strikes.`;$('mGo').textContent='Back to the pit';$('mGo').onclick=pause;$('mQuit').textContent='Leave the floor';labels()}else if(mode==='menu'&&$('mGo').onclick===pause)setMode('day')}
-function home(){run=null;setup(true);const r=load('run',null);$('cont').hidden=!r;if(r)$('cont').textContent=`Continue on day ${r.day}`;$('keys').textContent=(touch?'Drag on the left to run. Tap Deal beside a broker, a phone, the desk or the coffee.':'WASD or arrows to run, Space to deal, Shift to shove, Esc to pause.');setMode('title')}
+function home(){run=null;setup(true);const r=load('run',null);$('cont').hidden=!r;if(r)$('cont').textContent=`Continue on day ${r.day}`;$('keys').textContent=(touch?'Drag on the left to run. Tap Deal beside a broker, a phone, the desk or the coffee.':'Joystick to run, J to deal, K to shove, Esc to pause.');setMode('title')}
 $('start').onclick=()=>begin(freshRun());$('cont').onclick=()=>begin(load('run',null)||freshRun());$('next').onclick=()=>{audio();run.rep=null;startDay()};$('mQuit').onclick=home;
 $('mSnd').onclick=()=>{snd=!snd;save('snd',snd);audio();labels()};$('mScan').onclick=()=>{scan=!scan;save('scan',scan);labels()};
 addEventListener('keydown',e=>{if(mode==='day'&&/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'||e.code==='KeyP')pause();if(mode!=='day')return;if(e.code==='Space'||e.code==='KeyE')act();if(e.code.startsWith('Shift'))shove();if(e.code==='KeyQ'&&u('clerk')&&expo()>0&&!out0)clearBook(.015)});
@@ -364,7 +365,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:load('run',null)}));if(ho
 window.pit={begin,freshRun,tick,render,act,shove,edge,stick,get s(){return{mode,run,p,brokers,px,feed,phones,order,left,call,spy,rivals,officer,sec,stats,out0,eq:run&&equity(),ex:run&&expo(),lim:run&&limit()}},DESK}
 }
 </script>
-<a id="arcadeBack" href="../../index.html" hidden style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#100c1ad9;color:#fbeed3;font:15px/1 'Pixelify Sans',ui-monospace,monospace;padding:9px 14px;text-decoration:none;box-shadow:0 0 0 2px #000">&larr; Arcade</a>
-<script>(function(){var inPlayer=false;try{inPlayer=window.parent!==window&&!!window.parent.document.getElementById('player')}catch(e){}if(!inPlayer)document.getElementById('arcadeBack').hidden=false})();</script>
 </body>
 </html>

@@ -1,8 +1,14 @@
 # Night Arcade
 
-Free retro pixel-art browser games. Open `index.html`, or play at the GitHub Pages site.
+One arcade cabinet, nine games: https://naokarri.github.io
 
-## Adding a game
-1. Put the game's single HTML file at `games/<game-id>/index.html`.
-2. Add a 480×300 thumbnail at `thumbs/<game-id>.webp`.
-3. Add an entry to the `GAMES` list in `index.html`.
+- `index.html`: the cabinet (screen, joystick, buttons, game list)
+- `cab.js`: the game list, and the wiring that turns cabinet controls into each game's keys
+- `games/<id>/index.html`: the games
+- `thumbs/<id>.webp`: 480x300 pictures for the list
+
+## Add a game
+1. Put it in `games/<id>/index.html`. Straight after its `<title>`, add `<script src="../../cab.js" data-game="<id>"></script>`.
+2. Its title screen is a `#title` section holding its start buttons. Its other menus have the class `over`. Its main button has the class `go`.
+3. Add `thumbs/<id>.webp`.
+4. Add an entry to the list at the top of `cab.js`, saying what the joystick and I, J, K and L do.

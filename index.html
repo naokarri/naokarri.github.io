@@ -2,111 +2,215 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Night Arcade · free pixel games</title>
+<title>Night Arcade</title>
+<meta name="claude:search" content="A virtual arcade cabinet drawn in pixel art, holding nine original retro games. Move the joystick with WASD or the arrow keys and press the four buttons with I, J, K and L; the stick tilts and the buttons sink as you play. Boss rush, climbing, trading floor, diving, stealth, duelling, casino, fashion and a space shooter. Works with a keyboard or by touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Eight free retro pixel-art browser games. No sign-up, no downloads: pick one and play.">
+<meta name="description" content="Nine free retro pixel-art games in one arcade machine. No sign-up, no downloads: grab the joystick and press start.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#100c1a;--ink2:#1a1428;--bone:#fbeed3;--dim:#cdb9c4;--teal:#2fc4b2;--rose:#ff4d6d;--gold:#ffcf3f;--slate:#3a2c48}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--ink);color:var(--bone);font:17px/1.45 "Pixelify Sans",ui-monospace,monospace;min-height:100vh}
-h1,h2{font-family:"Jersey 10","Pixelify Sans",monospace;font-weight:400;margin:0;line-height:.9}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{padding:56px 0 34px;text-align:center;background:
-  radial-gradient(ellipse at 50% 0%,#3a2c4880,transparent 70%)}
-header h1{font-size:clamp(72px,13vw,150px);text-shadow:0 .05em 0 var(--rose),0 .1em 0 #00000080;letter-spacing:.01em}
-header p{max-width:52ch;margin:14px auto 0;color:var(--dim)}
-.chips{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
-.chip{background:var(--slate);padding:4px 12px;font-size:15px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px;padding:10px 0 60px}
-.card{background:var(--ink2);display:flex;flex-direction:column;box-shadow:0 0 0 3px #000,6px 6px 0 #000;transition:transform .12s}
-.card:hover{transform:translate(-2px,-2px)}
-.thumb{position:relative;aspect-ratio:8/5;overflow:hidden;background:#000;border:0;padding:0;cursor:pointer;display:block;width:100%}
-.thumb img{width:100%;height:100%;object-fit:cover;display:block;image-rendering:pixelated}
-.thumb img{transition:filter .12s}.card:hover .thumb img,.thumb:focus-visible img{filter:brightness(1.15)}
-.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
-.body h2{font-size:46px}
-.tag{color:var(--teal);font-size:14px;text-transform:uppercase;letter-spacing:.06em}
-.body p{margin:0;color:var(--dim);font-size:16px;flex:1}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:6px}
-.ctl{font-size:14px;color:#a998b5}
-.play{font:400 26px/1 "Jersey 10",monospace;background:var(--gold);color:var(--ink);border:0;padding:8px 18px 10px;cursor:pointer;box-shadow:0 4px 0 #a8641f;min-height:44px}
-.play:hover{background:#ffe07a}
-footer{border-top:3px solid #000;padding:24px 0 40px;color:#a998b5;font-size:15px;text-align:center}
-/* player */
-#player{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;z-index:10}
-#player[hidden]{display:none}
-.bar{display:flex;align-items:center;gap:12px;padding:6px 10px;background:var(--ink);border-bottom:3px solid #000;flex:none}
-.bar button,.bar a{font:inherit;font-size:15px;background:var(--slate);color:var(--bone);border:0;padding:6px 14px;cursor:pointer;text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
-.bar button:hover,.bar a:hover{background:#54406a}
-.bar strong{font:400 28px/1 "Jersey 10",monospace;flex:1;text-align:center}
-#frame{flex:1;border:0;width:100%;background:var(--ink)}
-@media (max-width:560px){.bar strong{font-size:22px}.bar a{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{color-scheme:dark;--ink:#100c1a;--bone:#fbeed3;--dim:#cdb9c4;--teal:#2fc4b2;--rose:#ff5a6e;--gold:#ffcf3f;--plum:#a88cf0}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b0812;color:var(--bone);font:16px/1.35 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+h1,h2,p{margin:0;font-weight:400}h1,h2{font-family:"Jersey 10",monospace;line-height:.85}
+[hidden]{display:none!important}
+#room{position:fixed;left:0;top:0;image-rendering:pixelated}#parts{position:fixed;left:0;pointer-events:none}
+#name,#screen,#hint,.b,#joy,.cap{position:absolute}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <h1>Night Arcade</h1>
-    <p>Eight small pixel-art games, all free. No sign-up and no downloads: pick one and play. Your progress saves in your own browser.</p>
-    <div class="chips"><span class="chip">8 games</span><span class="chip">Free forever</span><span class="chip">Best on a computer</span></div>
-  </div>
-</header>
-
-<main class="wrap">
-  <div class="grid" id="grid"></div>
+<canvas id="room" aria-hidden="true"></canvas><canvas id="parts" aria-hidden="true"></canvas>
+<style>
+#name{display:grid;place-items:center;font:400 40px/1 "Jersey 10",monospace;color:#fff6dc;text-shadow:0 .07em 0 #8c1c3c,0 .13em 0 #100c1a;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
+#screen{background:#07050c;overflow:hidden;border-radius:14px/18px;container-type:size}
+#frame{position:absolute;left:0;top:0;border:0;transform-origin:0 0;pointer-events:none;background:#100c1a}
+#glass{position:absolute;inset:0;pointer-events:none;border-radius:inherit;box-shadow:inset 0 0 0 2px #000,inset 0 0 5cqw #000000a6;background:linear-gradient(118deg,#ffffff12 0 16%,transparent 16.2% 21%,#ffffff0a 21.2% 25%,transparent 25.2%)}
+#list{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,.82fr) minmax(0,1fr);gap:2.6cqh 3cqw;padding:4.5cqh 4cqw 3.5cqh;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 4px),radial-gradient(ellipse at 60% 40%,#33204e,#140e22 75%);--f:min(1cqw,1.67cqh)}
+#list h1{grid-column:1/-1;font-size:calc(var(--f)*7.2);color:var(--gold);text-align:center}
+#games{list-style:none;margin:0;padding:0;overflow:hidden;min-height:0;max-height:100%;font:400 calc(var(--f)*3.75)/1 "Jersey 10",monospace;align-self:center}
+#games li{padding:.05em .4em .14em;white-space:nowrap;color:#bba8cc}#games .on{background:var(--gold);color:var(--ink)}
+#info{display:grid;align-content:center;min-height:0;overflow:hidden;padding:4px;gap:calc(var(--f)*1.4)}#info img{width:auto;height:auto;max-width:100%;max-height:44cqh;aspect-ratio:8/5;justify-self:start;object-fit:cover;image-rendering:pixelated;box-shadow:0 0 0 calc(var(--f)*.45) #000;display:block}
+#tag{color:var(--teal);font-size:calc(var(--f)*2.7);line-height:1.1}#blurb{font-size:calc(var(--f)*2.35);line-height:1.3;color:#e6d8e4;min-height:5.2em}
+#go{grid-column:1/-1;text-align:center;font:400 calc(var(--f)*4.6)/1 "Jersey 10",monospace;color:var(--bone);animation:bl 1.2s steps(1) infinite}@keyframes bl{62%{opacity:0}}
+@container (max-aspect-ratio:1.15){#list{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);--f:min(1.65cqw,1.3cqh)}#info{order:0}#info img{justify-self:center}#games{order:1;align-self:start}#go{order:2}#blurb{min-height:3.9em}#info img{max-height:27cqh}#games{align-self:stretch;font-size:calc(var(--f)*4.6)}}
+#wipe{position:absolute;inset:0;background:#07050c;display:grid;place-items:center;font:400 9cqmin/1 "Jersey 10",monospace;color:var(--teal);transition:opacity .22s}#wipe.off{opacity:0;pointer-events:none}
+#hint{display:flex;justify-content:center;align-items:center;gap:6px 30px;color:#c2b0cc;font-size:14px;line-height:1;pointer-events:none;white-space:nowrap;text-align:center}
+</style>
+<div id="name">Night Arcade</div>
+<main id="screen" aria-label="Arcade screen">
+  <iframe id="frame" title="Game" allow="autoplay" tabindex="-1" hidden></iframe>
+  <section id="list"><h1>Choose a game</h1><ul id="games" role="listbox" aria-label="Games"></ul><div id="info"><img id="pic" alt="" width="480" height="300"><p id="tag"></p><p id="blurb"></p></div><p id="go">Press start</p></section>
+  <div id="wipe" class="off" aria-live="polite">Loading</div>
+  <div id="glass"></div>
 </main>
-
-<footer><div class="wrap">Made with pixels and too much tea. Most games use a keyboard; the ones marked "mouse" also work by tapping.</div></footer>
-
-<div id="player" hidden role="dialog" aria-modal="true" aria-labelledby="ptitle">
-  <div class="bar">
-    <button id="back" type="button">← Arcade</button>
-    <strong id="ptitle"></strong>
-    <a id="full" href="#">Full screen ↗</a>
-  </div>
-  <iframe id="frame" title="Game" allow="fullscreen; autoplay; gamepad"></iframe>
-</div>
-
+<p id="hint"></p>
+<style>
+#joy{border-radius:50%;touch-action:none;cursor:grab}
+.b{border:0;padding:0;background:none;color:transparent;font:400 30px/1 "Jersey 10",monospace;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:none}
+.b:focus-visible,#joy:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
+#bs,#be{border-radius:6px;font-size:22px}
+.cap{font:400 21px/1 "Jersey 10",monospace;text-align:center;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:var(--bone);text-shadow:0 2px 0 #000}
+</style>
+<div id="joy" role="img" aria-label="Joystick. Use W A S D or the arrow keys."></div>
+<button class="b" id="bi" aria-label="Button I">I</button><button class="b" id="bj" aria-label="Button J">J</button><button class="b" id="bk" aria-label="Button K">K</button><button class="b" id="bl" aria-label="Button L">L</button><button class="b" id="bs" aria-label="Start">Start</button><button class="b" id="be" aria-label="Escape: pause, then back to the game list">Esc</button>
+<span class="cap" id="ci"></span><span class="cap" id="cj"></span><span class="cap" id="ck"></span><span class="cap" id="cl"></span>
+<script src="cab.js"></script>
 <script>
-const GAMES=[
- {id:'six-crowns',name:'Six Crowns',tag:'Boss-rush roguelite',ctl:'Keyboard + mouse',blurb:'Pick a weapon and take on six crowned bosses in one sand arena, choosing an upgrade after every wave.'},
- {id:'oversteep',name:'Oversteep',tag:'Precision climber',ctl:'Keyboard',blurb:'Carry a kettle up ten floors of a collapsed house to Nana. No steering mid-air, so every jump counts.'},
- {id:'pit-trader',name:'Pit Trader',tag:'Trading-floor arcade',ctl:'Keyboard',blurb:'It is 1986. Buy low and sell high on a shouting trading floor, chase the ticker and dodge margin calls.'},
- {id:'undertow',name:'Undertow',tag:'Push-your-luck diver',ctl:'Keyboard',blurb:'Dive changing caves for salvage and get back to the boat before your air runs out. The loan shark is waiting.'},
- {id:'night-shift',name:'Night Shift',tag:'Museum stealth',ctl:'Keyboard + mouse',blurb:'You are the only night guard, and the exhibits wake at midnight. Each one follows its own strange rule.'},
- {id:'grudge',name:'Grudge',tag:'Lifelong duel',ctl:'Keyboard',blurb:'Fight the same rival on the same hill seven times, from age ten to eighty-one. He learns how you fight.'},
- {id:'the-house',name:'The House',tag:'Casino management',ctl:'Mouse',blurb:'Run a seaside casino for six nights. Read the gamblers, spot the cheats and keep the owners paid.'},
- {id:'runway',name:'Runway',tag:'Backstage frenzy',ctl:'Mouse',blurb:'Dress five models before they are called, mend tears, dye pieces and slap away a rival\u2019s thieving hand.'}
-];
-const grid=document.getElementById('grid'),player=document.getElementById('player'),frame=document.getElementById('frame');
-const url=g=>'games/'+g.id+'/index.html';
-grid.innerHTML=GAMES.map((g,i)=>`<article class="card">
-  <button class="thumb" data-play="${g.id}" aria-label="Play ${g.name}"><img src="thumbs/${g.id}.webp" alt="" loading="${i<4?'eager':'lazy'}" decoding="async" width="480" height="300"></button>
-  <div class="body"><span class="tag">${g.tag}</span><h2>${g.name}</h2><p>${g.blurb}</p>
-  <div class="foot"><span class="ctl">${g.ctl}</span><button class="play" data-play="${g.id}">Play</button></div></div>
-</article>`).join('');
-let last=null;const warmed=new Set();
-function warm(id){if(warmed.has(id))return;warmed.add(id);const l=document.createElement('link');l.rel='prefetch';l.href='games/'+id+'/index.html';document.head.appendChild(l)}
-['pointerover','touchstart','focusin'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('.card');if(b){const x=b.querySelector('[data-play]');if(x)warm(x.dataset.play)}},{passive:true}));
-function open(id,push){const g=GAMES.find(x=>x.id===id);if(!g)return;last=document.activeElement;
-  document.getElementById('ptitle').textContent=g.name;document.getElementById('full').href=url(g);
-  frame.src=url(g);player.hidden=false;document.body.style.overflow='hidden';document.title=g.name+' · Night Arcade';
-  if(push)history.pushState({g:id},'','#'+id);
-  frame.onload=()=>{try{frame.focus();frame.contentWindow.focus()}catch(e){}}}
-function close(push){if(player.hidden)return;player.hidden=true;frame.src='about:blank';document.body.style.overflow='';document.title='Night Arcade · free pixel games';
-  if(push)history.pushState({}, '', location.pathname+location.search);if(last&&last.focus)last.focus()}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-play]');if(b)open(b.dataset.play,true)});
-document.getElementById('back').onclick=()=>close(true);
-document.getElementById('full').onclick=e=>{e.preventDefault();const go=()=>{location.href=frame.getAttribute('src')};
-  try{const r=frame.requestFullscreen&&frame.requestFullscreen();if(r&&r.then)r.then(()=>frame.focus(),go);else if(!r)go()}catch(err){go()}};
-addEventListener('popstate',()=>{const id=location.hash.slice(1);id?open(id,false):close(false)});
-if(location.hash.length>1)open(location.hash.slice(1),false);
+{
+const $=i=>document.getElementById(i),LIST=window.ARCADE,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* ================= pixel kit, shared with the games ================= */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v,DK='#100c1a',BY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5],bay=(i,j)=>(BY[(j&3)*4+(i&3)]+.5)/16;
+const hash=(a,b)=>{let n=Math.imul(a|0,374761393)+Math.imul(b|0,668265263);n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const nz=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),a=x-i,b=y-j,s=a*a*(3-2*a),t=b*b*(3-2*b);return(hash(i,j)*(1-s)+hash(i+1,j)*s)*(1-t)+(hash(i,j+1)*(1-s)+hash(i+1,j+1)*s)*t};
+const B=(x,c,a,b,w,h)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),Math.round(w),Math.round(h))};
+function tex(x,X,Y,w,h,ramp,f){X=Math.round(X);Y=Math.round(Y);w=Math.round(w);h=Math.round(h);const n=ramp.length;for(let j=0;j<h;j++)for(let i=0;i<w;i++){const v=f(i,j,X+i,Y+j);if(v==null)continue;x.fillStyle=ramp[clamp(Math.floor(v*(n-1)+bay(X+i,Y+j)),0,n-1)];x.fillRect(X+i,Y+j,1,1)}}
+function disc(x,c,cx,cy,rx,ry){x.fillStyle=c;for(let j=-Math.floor(ry);j<=ry;j++){const q=1-j*j/((ry+.35)*(ry+.35));if(q<0)continue;const w=Math.floor((rx+.35)*Math.sqrt(q));x.fillRect(Math.round(cx)-w,Math.round(cy+j),w*2+1,1)}}
+function ball(x,cx,cy,rx,ry,ramp){disc(x,DK,cx,cy,rx+1,ry+1);tex(x,cx-rx,cy-ry,rx*2+1,ry*2+1,ramp,(i,j)=>{const a=(i-rx)/(rx+.4),b=(j-ry)/(ry+.4),d=a*a+b*b;return d>1?null:(-a*.45-b*.7+Math.sqrt(1-d)*.6)*.5+.45})}
+const RED=['#5a1024','#9c1c34','#dc3448','#ff7a70','#ffd8c0'],STEEL=['#1c1a28','#3a3c50','#6e7a8c','#b8c4cc','#f4f8f8'],SIDE=['#1c1030','#3a1c50','#5c2c70','#8c4890'],WALL=['#0b0812','#150f22','#221834','#30224a'],PANEL=['#120e20','#1c1832','#2a2548','#3c3664'],FRAME=['#08060c','#120e1a','#1e1828','#322a40'];
+const BT={i:{c:['#7a4a10','#c8901c','#ffcf3f','#fff0a0']},j:{c:['#70142c','#c02c48','#ff5a6e','#ffb0a8']},k:{c:['#0c4a48','#18887c','#2fc4b2','#a0f4e0']},l:{c:['#3a2470','#6a4cb8','#a88cf0','#e0d0ff']}},OFF=['#1a1626','#282238','#3a3350','#4c4466'];
+
+/* ================= layout: everything is measured in chunky pixels ================= */
+const room=$('room'),R=room.getContext('2d'),base=document.createElement('canvas'),S=base.getContext('2d');let P=3,L={},cur=0,game=null;
+const at=(e,x,y,w,h)=>{e.style.left=x*P+'px';e.style.top=y*P+'px';if(w){e.style.width=w*P+'px';e.style.height=h*P+'px'}};
+function size(){const w=innerWidth,h=innerHeight,tall=w/h<1.05;P=Math.max(2,Math.round(Math.min(w/(tall?200:420),h/(tall?400:235))));const vw=Math.ceil(w/P),vh=Math.ceil(h/P);
+  room.width=base.width=vw;room.height=base.height=vh;room.style.width=vw*P+'px';room.style.height=vh*P+'px';
+  const mq=tall?20:19,ph=tall?92:62,rim=tall?5:8,top=mq+5,hn=9,ah=vh-top-ph-hn-4;let sw,sh;
+  if(tall){sw=vw-rim*2-6;sh=Math.min(ah,Math.round(sw*1.35))}else{sh=ah;sw=Math.round(sh*5/3);const m=vw-rim*2-16;if(sw>m){sw=m;sh=Math.round(sw*.6)}}
+  const cw=sw+rim*2,cx=Math.round((vw-cw)/2),sy=top+Math.floor((ah-sh)/2),py=vh-ph,fl=tall?Math.min(3,cx):Math.min(14,cx);
+  const br=tall?12:9,gx=tall?31:26,mid=vw/2,pw=cw+fl*2,jx=Math.round(tall?vw*.2:mid-Math.min(pw*.3,120)),bx=Math.round(tall?vw*.68:mid+Math.min(pw*.25,96)),b1=py+(tall?20:14),b2=py+(tall?48:36);
+  L={vw,vh,mq,ph,rim,sw,sh,cx,cw,sy,sx:cx+rim,py,fl,br,jx,jy:py+(tall?44:29),jr:tall?21:17,tall,b:{i:[bx+(tall?0:0),b1],j:[bx-gx,b2],k:[bx,b2+(tall?3:2)],l:[bx+gx,b2]},s:[Math.round(mid-18),py+19],e:[Math.round(mid-18),py+39]};
+  if(tall){L.s=[Math.max(18,L.jx-9),py+ph-13];L.e=[L.s[0]+34,L.s[1]]}
+  paint();at($('screen'),L.sx,L.sy,sw,sh);at($('name'),cx,0,cw,mq+3);$('name').style.fontSize=mq*.86*P+'px';at($('hint'),cx,L.sy+sh+3,cw,hn);
+  at($('joy'),L.jx-L.jr-5,L.jy-L.jr-9,L.jr*2+10,L.jr*2+14);for(const k in L.b){const[x,y]=L.b[k];at($('b'+k),x-br,y-br,br*2+1,br*2+1);$('b'+k).style.fontSize=br*1.25*P+'px'}
+  const cs=Math.max(15,Math.min(24,6.6*P));for(const k in L.b){const[x,y]=L.b[k];const c=$('c'+k);c.style.fontSize=cs+'px';if(k==='i'){at(c,x+br+4,y-3);c.style.transform='none'}else at(c,x,y+br+4)}
+  for(const k of'se'){at($('b'+k),L[k][0]-13,L[k][1]-5,27,11);$('b'+k).style.fontSize=6.6*P+'px'}layer();fit();dirty=true}
+function fit(){const w=L.sw*P,h=L.sh*P,vw=Math.max(w,L.tall?(game?.ptr?560:480):game?.ptr?960:820),k=w/vw;Object.assign($('frame').style,{width:vw+'px',height:Math.ceil(h/k)+'px',transform:`scale(${k})`})}
+function paint(){const{vw,vh,cx,cw,mq,py,ph,sx,sy,sw,sh,fl,tall}=L,x=S;
+  tex(x,0,0,vw,vh,WALL,(i,j)=>{const d=Math.abs(i-vw/2)/(vw*.6);return clamp(.75-d*.7+(nz(i*.05,j*.05)-.5)*.4-(j/vh)*.25,0,1)});
+  // the arcade behind: other machines, all switched on
+  if(cx>16){const cols=['#2fc4b2','#ff5a6e','#ffcf3f','#a88cf0','#5c98e8'];const fy=Math.round(vh*.66);tex(x,0,fy,vw,vh-fy,['#120a1c','#241234','#3a1a48','#542458'],(i,j,a,b)=>.45-(j/(vh-fy))*.2+(((a*3+b*7)%23===0||(a*5-b*3)%31===0)?.6:0));
+    const mk=(X,n)=>{const y=Math.round(vh*.2),w=34,h=Math.round(vh*.62),c=cols[n%5];B(x,DK,X-1,y-1,w+2,h+2);tex(x,X,y,w,h,['#0c0814','#181026','#261a3a'],(i,j)=>.7-i/w*.5);B(x,c,X+3,y+3,w-6,6);B(x,'#ffffff60',X+3,y+3,w-6,1);B(x,DK,X+4,y+15,w-8,24);tex(x,X+5,y+16,w-10,22,['#0c0a18',c+'60',c+'b0',c],(i,j)=>nz(i*.35+n*9,j*.35)*1.1-.15);B(x,'#30224a',X-1,y+48,w+2,5);B(x,c,X+7,y+46,2,3);B(x,'#ff5a6e',X+22,y+47,3,2);B(x,DK,X+11,y+66,12,14);B(x,'#ffcf3f',X+16,y+69,2,4)};
+    let n=0;for(let X=cx-fl-44;X>-34;X-=42)mk(X,n++);n=2;for(let X=cx+cw+fl+10;X<vw;X+=42)mk(X,n++)}
+  // body
+  B(x,DK,cx-3,0,cw+6,vh);tex(x,cx-2,0,cw+4,vh,SIDE,(i,j)=>.62-Math.abs(i-cw/2)/cw*.35+(nz(i*.2,j*.02)-.5)*.2);B(x,'#ffcf3f',cx-2,0,1,vh);B(x,'#ffcf3f',cx+cw+1,0,1,vh);
+  // marquee, lit from behind
+  B(x,DK,cx,1,cw,mq+2);tex(x,cx+1,2,cw-2,mq,['#5c1038','#98204c','#d83c54','#ff8c50','#ffcf6c'],(i,j)=>{const d=Math.abs(i-cw/2)/(cw/2),r=Math.abs(((Math.atan2(j-mq-4,i-cw/2)*22)%2+2)%2-1);return .62-d*.5+(r>.5?.16:0)-Math.abs(j-mq/2)/mq*.3});
+  // bezel round the glass
+  B(x,DK,cx,mq+4,cw,py-mq-4);tex(x,cx+1,mq+4,cw-2,py-mq-5,FRAME,(i,j,a,b)=>{const d=Math.max(sx-a,a-(sx+sw-1),sy-b,b-(sy+sh-1));return clamp(.25+d*.09,0,1)});B(x,'#000',sx-2,sy-2,sw+4,sh+4);
+  // control panel, leaning towards you
+  const lip=tall?4:5;for(let j=0;j<ph-lip;j++){const e=Math.round(fl*j/(ph-lip)),X=cx-e,w=cw+e*2;B(x,DK,X-2,py+j,w+4,1)}
+  tex(x,cx-fl,py+1,cw+fl*2,ph-lip-1,PANEL,(i,j,a,b)=>{const e=fl*j/(ph-lip);if(a<cx-e||a>=cx+cw+e)return null;const u=(a-vw/2)/(1+j/ph*.12);const st=((u+j*.9)%44+44)%44;return .3+j/ph*.35+(st<3?.32:st>5&&st<7?.2:0)+(hash(a*7,b*3)>.985?.5:0)});
+  B(x,'#584c84',cx,py,cw,1);B(x,DK,cx-fl-2,vh-lip,cw+fl*2+4,lip);B(x,'#c8901c',cx-fl-1,vh-lip+1,cw+fl*2+2,lip-2);B(x,'#ffe890',cx-fl-1,vh-lip+1,cw+fl*2+2,1);
+  // joystick plate: a bevelled steel square with four screws
+  const p=L.jr+1,q=Math.round(p*.84),jx=L.jx,jy=L.jy+2,cut=4,pl=(o,c,dy=0)=>{for(let j=-q-o;j<=q+o;j++){const e=Math.max(0,cut-(q+o-Math.abs(j)));B(x,c,jx-p-o+e,jy+j+dy,(p+o)*2+1-e*2,1)}};
+  pl(1,DK,3);pl(1,DK);pl(0,'#5a6480');pl(-1,'#8a98ac');for(let j=-q+2;j<=q-2;j++){const e=Math.max(0,cut-(q-1-Math.abs(j)))+1;B(x,j<-q*.35?'#a4b2c0':j<q*.45?'#7c8aa0':'#646f8a',jx-p+e+1,jy+j,(p-e)*2-1,1)}
+  for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const X=jx+a*(p-5),Y=jy+b*(q-4);B(x,DK,X-1,Y-1,3,3);B(x,'#d8e4e8',X-1,Y-1,2,2);B(x,DK,X,Y,1,1)}
+  disc(x,DK,jx,jy,p*.62,q*.62);disc(x,'#1c1830',jx,jy+1,p*.62-1,q*.62-1);
+  // button sockets
+  for(const k in L.b){const[X,Y]=L.b[k],R0=L.br+3;disc(x,'#0009',X,Y+4,R0+1,R0);disc(x,DK,X,Y+1,R0,R0-1);disc(x,'#4a4468',X,Y+1,R0-1,R0-2);disc(x,'#76709c',X,Y,R0-1,R0-2);disc(x,'#38325a',X,Y+1,R0-2,R0-3);disc(x,DK,X,Y+1,R0-2.6,R0-3.6)}
+  for(const q of[L.s,L.e]){B(x,DK,q[0]-15,q[1]-6,31,15);B(x,'#4a4468',q[0]-14,q[1]+7,29,1);B(x,DK,q[0]-16,q[1]-5,33,13)}}
+
+
+/* ================= the parts that move ================= */
+const on={},tilt={x:0,y:0,vx:0,vy:0},sink={i:0,j:0,k:0,l:0,s:0,e:0};let dirty=true,bulb=0,playing=false;
+const labs=()=>game?game.lab:{j:'Choose'};
+function draw(t){const x=R;x.drawImage(base,0,0);const{cx,cw,mq}=L;
+  // bulbs chasing round the marquee
+  const n=Math.floor(cw/9),o=(cw-(n-1)*9)/2;for(let i=0;i<n;i++){const lit=calm||(i+bulb)%3!==0;for(const y of[2,mq+1])B(x,lit?'#fff4b0':'#a8542c',cx+o+i*9,y,2,2)}}
+
+/* The controls are pixel sprites drawn once, then moved on a layer at full screen resolution.
+   So the art stays chunky while the motion is smooth, with squash, overshoot and glow. */
+const parts=$('parts'),Q=parts.getContext('2d');let SP={},oy=0,DPR=1;const glow={i:0,j:0,k:0,l:0},ring={i:1,j:1,k:1,l:1};
+const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'));return c};
+const G5={I:['11111','00100','00100','00100','00100','00100','11111'],J:['00111','00010','00010','00010','10010','10010','01100'],K:['10001','10010','10100','11000','10100','10010','10001'],L:['10000','10000','10000','10000','10000','10000','11111']},
+ G3={S:['111','100','111','001','111'],T:['111','010','010','010','010'],A:['010','101','111','101','101'],R:['110','101','110','101','101'],E:['111','100','110','100','111'],C:['111','100','100','100','111']};
+const glyph=(x,m,X,Y,c)=>m.forEach((r,j)=>[...r].forEach((q,i)=>q==='1'&&B(x,c,X+i,Y+j,1,1)));
+// clean bands of colour, lit from the top left, no noise
+function orb(x,cx,cy,r,ramp){disc(x,DK,cx,cy,r+1,r+1);for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const a=i/(r+.35),b=j/(r+.35),d=a*a+b*b;if(d>1)continue;const v=(-a*.5-b*.68+Math.sqrt(1-d)*.62)*.5+.5;let n=v<.27?0:v<.5?1:v<.79?2:3;if(n===0&&d>.8&&a>0&&b>.1)n=1;B(x,ramp[n],cx+i,cy+j,1,1)}
+  const h=Math.max(2,Math.round(r*.3));B(x,ramp[4],cx-h-1,cy-h-2,h,1);B(x,ramp[4],cx-h-2,cy-h-1,h+1,h-1);B(x,ramp[4],cx-h-2,cy-1,1,1)}
+function cap(k,c,lit){const r=L.br,W=r*2+5,H=r*2+9;return cv(W,H,x=>{const X=r+2,Y=r+1,ry=r-1;for(let d=4;d>=0;d--)disc(x,DK,X,Y+d,r,ry);for(let d=4;d>=1;d--)disc(x,d>2?c[0]:c[1],X,Y+d,r-1,ry-1);
+  disc(x,lit?c[2]:c[1],X,Y,r-1,ry-1);disc(x,lit?c[3]:c[2],X,Y,r-2,ry-2);
+  // crescent of light along the top left, small glint
+  for(let a=0;a<40;a++){const t=Math.PI*(1.02+a/40*.62),px=X+Math.cos(t)*(r-3),py=Y+Math.sin(t)*(ry-3);B(x,lit?'#ffffff':c[3],px,py,1,1)}
+  const g=G5[k],o=c===OFF?'#6c648c':c[0];glyph(x,g,X-2,Y-2,lit?'#ffffff':c[3]);glyph(x,g,X-2,Y-3,lit?c[0]:o)})}
+function bar(w,c,lit){return cv(29,13,x=>{B(x,DK,1,0,27,12);B(x,DK,0,1,29,10);B(x,c[0],1,8,27,3);B(x,lit?c[2]:c[1],1,1,27,7);B(x,c[3],2,1,25,1);B(x,c[3],1,2,1,4);B(x,c[0],2,10,25,1);let X=Math.round((29-w.length*4+1)/2);for(const q of w){glyph(x,G3[q],X,2,DK);X+=4}})}
+function sprites(){const r=L.tall?10:8;SP={ball:cv(r*2+5,r*2+5,x=>orb(x,r+2,r+2,r,['#7a1430','#b8243c','#f0485a','#ff8c84','#ffe8dc'])),r,on:{},off:{},dim:{},halo:{},
+  rim:cv(7,7,x=>disc(x,DK,3,3,3,3)),shaft:cv(5,5,x=>{disc(x,'#7c8aa4',2,2,2,2);B(x,'#c4d4dc',0,1,2,3);B(x,'#f4fafa',1,1,1,3)}),
+  boot:[.5,.42,.33].map((f,n)=>{const w=Math.round(L.jr*f),h=Math.round(w*.8);return cv(w*2+3,h*2+3,x=>{disc(x,DK,w+1,h+1,w+1,h+1);disc(x,['#2c2648','#3a3360','#4c4478'][n],w+1,h+1,w,h);disc(x,['#1c1830','#2c2648','#3a3360'][n],w+1,h+2,w-1,h-1)})}),
+  shade:cv(r*2+7,r+5,x=>disc(x,'#000',r+3,(r+4)>>1,r+1,(r+2)/2)),
+  s:[bar('START',['#8c8494','#f0e4cc','#fffbe0','#ffffff'],false),bar('START',['#8c8494','#f0e4cc','#fff4b0','#ffffff'],true)],e:[bar('ESC',['#803428','#f08c50','#ffb880','#ffd0a0'],false),bar('ESC',['#803428','#f08c50','#ffc890','#ffe8c8'],true)]};
+  for(const k of'ijkl'){const K=k.toUpperCase(),c=BT[k].c;SP.off[k]=cap(K,c,false);SP.on[k]=cap(K,c,true);SP.dim[k]=cap(K,OFF,false);const n=L.br+9;SP.halo[k]=cv(n*2+1,n*2+1,x=>{for(let d=0;d<4;d++){x.globalAlpha=.16;disc(x,c[2],n,n,n-d*2,n-1-d*2)}})}}
+function layer(){DPR=Math.min(3,window.devicePixelRatio||1);oy=Math.max(0,L.py-14);parts.width=Math.round(L.vw*P*DPR);parts.height=Math.round((L.vh-oy)*P*DPR);parts.style.top=oy*P+'px';parts.style.width=L.vw*P+'px';parts.style.height=(L.vh-oy)*P+'px';sprites()}
+// draw a sprite by its centre, at any fraction of a pixel, optionally stretched
+function stamp(c,x,y,sx=1,sy=1,a=1){if(a<=0)return;Q.globalAlpha=Math.min(1,a);const u=P*DPR,w=c.width*sx,h=c.height*sy;Q.drawImage(c,Math.round((x+.5-w/2)*u),Math.round((y+.5-h/2-oy)*u),Math.round(w*u),Math.round(h*u));Q.globalAlpha=1}
+function move2(){Q.clearRect(0,0,parts.width,parts.height);Q.imageSmoothingEnabled=false;const lab=labs(),u=P*DPR;
+  // joystick: rubber boot, steel shaft and ball, each following a little further
+  const tx=tilt.x,ty=tilt.y,jx=L.jx,jy=L.jy+2,ex=tx*L.jr*.68,ey=ty*L.jr*.5,up=L.jr*.78-Math.max(0,ty)*L.jr*.12,sp=Math.min(1,Math.hypot(tilt.vx,tilt.vy)/16);
+  stamp(SP.shade,jx+ex*1.05+2,jy+ey*.9+L.jr*.42,1,1,.3);
+  SP.boot.forEach((c,n)=>stamp(c,jx+ex*(.1+n*.09),jy+ey*(.1+n*.09)-n*1.5));
+  const bx=jx+ex,by=jy-up+ey,x0=jx+ex*.26,y0=jy+ey*.26-4;for(const c of[SP.rim,SP.shaft])for(let n=0;n<=24;n++){const q=n/24;stamp(c,x0+(bx-x0)*q,y0+(by-y0)*q)}
+  const h=Math.abs(tilt.vx)>Math.abs(tilt.vy);stamp(SP.ball,bx,by,1+(h?.1:-.06)*sp,1+(h?-.06:.1)*sp);
+  // buttons: sink, squash, light up, and send out a ring
+  for(const k in L.b){const[X,Y]=L.b[k],act=!!lab[k]||!!on[k],d=sink[k],g=glow[k];if(act&&g>.02){Q.globalCompositeOperation='lighter';stamp(SP.halo[k],X,Y,1+g*.12,1+g*.12,g*.75);Q.globalCompositeOperation='source-over'}
+    const sx=1+d*.035,sy=1-d*.09,cy=Y-1.5+d*3.2;stamp(act?SP.off[k]:SP.dim[k],X,cy,sx,sy);if(act)stamp(SP.on[k],X,cy,sx,sy,g);
+    if(act&&ring[k]<1&&!calm){const q=1-(1-ring[k])**3,R1=L.br+2+q*8,n=28;Q.fillStyle=BT[k].c[3];Q.globalAlpha=(1-ring[k])*.9;for(let a=0;a<n;a++){const t=a/n*6.2832;Q.fillRect(Math.round((X+Math.cos(t)*R1)*u),Math.round((Y+Math.sin(t)*R1*.92-oy)*u),Math.ceil(u),Math.ceil(u))}Q.globalAlpha=1}}
+  for(const k of'se'){const[X,Y]=L[k],d=sink[k];stamp(SP[k][0],X,Y-.5+d*2.2,1+d*.02,1-d*.08);stamp(SP[k][1],X,Y-.5+d*2.2,1+d*.02,1-d*.08,clamp(d,0,1))}}
+
+
+/* ================= clicks and clacks ================= */
+let AC=null,out;function audio(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)();out=AC.createGain();out.gain.value=.16;out.connect(AC.destination)}catch{}AC?.resume?.()}
+function tone(f,d,ty='square',v=1,to,at=0){if(!AC||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=ty;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+const clack=d=>{const v=playing?.28:.7;tone(d?210:320,.035,'square',v*(d?1:.45),d?90:180)},knock=()=>tone(130,.03,'triangle',playing?.3:.8,70),blip=()=>tone(620,.05,'square',.35,760),jingle=()=>[523,659,784,1047].forEach((f,i)=>tone(f,.11,'square',.45,0,i*.07));
+
+/* ================= choosing and leaving games ================= */
+$('games').replaceChildren(...LIST.map((g,i)=>{const l=document.createElement('li');l.textContent=g.name;l.setAttribute('role','option');l.id='g-'+g.id;return l}));
+for(const g of LIST){const im=new Image();im.src=`thumbs/${g.id}.webp`}
+function show(){const g=LIST[cur];[...$('games').children].forEach((l,i)=>{l.className=i===cur?'on':'';l.setAttribute('aria-selected',i===cur)});$('pic').src=`thumbs/${g.id}.webp`;$('tag').textContent=g.tag;$('blurb').textContent=g.blurb;$('g-'+g.id).scrollIntoView({block:'nearest'})}
+function labels(){const l=labs();for(const k of'ijkl'){$('c'+k).textContent=l[k]||'';$('b'+k).setAttribute('aria-label',`Button ${k.toUpperCase()}${l[k]?': '+l[k]:''}`)}
+  $('hint').style.fontSize=Math.max(13,4.4*P)+'px';$('hint').replaceChildren(...(L.tall||L.cw*P<620?[game?'Esc pauses. Press it again for the game list.':'Pick with the stick, then press Start']:['Joystick: WASD or arrows','Buttons: I J K L','Start: Space',game?'Esc: pause, again for games':'']).filter(Boolean).map(t=>Object.assign(document.createElement('span'),{textContent:t})));dirty=true}
+let tmr=0;
+function open(g){if(game===g)return;game=g;ready=false;cur=LIST.indexOf(g);playing=false;show();labels();const f=$('frame');$('wipe').textContent='Loading';$('wipe').classList.remove('off');$('list').hidden=true;f.hidden=false;fit();f.contentWindow.location.replace(new URL(`games/${g.id}/index.html`,location.href));f.title=g.name;document.title=g.name+' · Night Arcade';clearTimeout(tmr);tmr=setTimeout(()=>{if(game===g)$('wipe').textContent='Still loading'},6000)}
+function close(){if(!game)return;game=null;playing=false;clearTimeout(tmr);$('frame').hidden=true;$('frame').contentWindow.location.replace('about:blank');$('list').hidden=false;$('wipe').classList.add('off');document.title='Night Arcade';labels();show();focus()}
+const route=()=>{const g=LIST.find(g=>g.id===location.hash.slice(1));g?open(g):close()};addEventListener('hashchange',route);
+function leave(){tone(400,.2,'square',.5,110);location.hash?(history.replaceState(null,'',location.pathname+location.search),close()):close()}
+const send=m=>{if(game)$('frame').contentWindow.postMessage({cab:2,...m},'*')};
+
+/* ================= input ================= */
+let ready=false,rep=0;const src={};
+function set(k,d,from){const s=src[k]??=new Set();d?s.add(from):s.delete(from);const v=s.size>0;if(!!on[k]===v)return;on[k]=v;dirty=true;if(v&&k in ring)ring[k]=0;audio();
+  if('udLR'.includes(k)){if(v)knock()}else clack(v);
+  const nk={u:'u',d:'d',L:'l',R:'r'}[k];
+  if(k==='e'){if(v&&game){if(ready)send({t:'in',k:'esc',d:true});else leave()}return}
+  if(game){send({t:'in',k:k==='s'?'start':nk?'stick-'+nk:k,d:v});return}
+  if(!v)return;if(k==='u'||k==='d'){move(k==='d'?1:-1);rep=performance.now()+340}if(k==='j'||k==='s'){jingle();location.hash=LIST[cur].id}}
+function move(n){cur=(cur+n+LIST.length)%LIST.length;blip();show()}
+function clear(){for(const k in src)src[k].clear();for(const k in on)if(on[k]){on[k]=false;if(game&&k!=='e')send({t:'in',k:k==='s'?'start':'udLR'.includes(k)?'stick-'+k.toLowerCase():k,d:false})}dirty=true}
+const KEYS={KeyW:'u',ArrowUp:'u',KeyS:'d',ArrowDown:'d',KeyA:'L',ArrowLeft:'L',KeyD:'R',ArrowRight:'R',KeyI:'i',KeyJ:'j',KeyK:'k',KeyL:'l',Space:'s',Enter:'s',NumpadEnter:'s',Escape:'e'};
+const kb=(code,d)=>{const k=KEYS[code];if(k)set(k,d,code);return k};
+for(const t of['keydown','keyup'])addEventListener(t,e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Tab')return;if(KEYS[e.code])e.preventDefault();if(!e.repeat)kb(e.code,t==='keydown')});
+for(const k of'ijklse'){const b=$('b'+k);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set(k,true,'p'+e.pointerId)});for(const q of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(q,e=>set(k,false,'p'+e.pointerId));b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('click',e=>{if(e.detail===0&&e.pointerId===-1){set(k,true,'c');setTimeout(()=>set(k,false,'c'),90)}})}
+const joy=$('joy');let jp=null;const jm=e=>{if(e.pointerId!==jp)return;const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),m=Math.hypot(x,y),a=Math.atan2(y,x),q=m<.22?-1:((Math.round(a/(Math.PI/4))%8)+8)%8;set('R',[0,1,7].includes(q),'t');set('d',[1,2,3].includes(q),'t');set('L',[3,4,5].includes(q),'t');set('u',[5,6,7].includes(q),'t')};
+joy.addEventListener('pointerdown',e=>{e.preventDefault();if(jp!==null)return;jp=e.pointerId;joy.setPointerCapture(jp);jm(e)});joy.addEventListener('pointermove',jm);for(const q of['pointerup','pointercancel'])joy.addEventListener(q,e=>{if(e.pointerId!==jp)return;jp=null;for(const k of'udLR')set(k,false,'t')});joy.addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus()){clear();send({t:'pause'})}else if(document.activeElement===$('frame'))focus()},0));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clear();send({t:'pause'})}});
+addEventListener('message',e=>{const m=e.data;if(!m||m.cab!==1||e.source!==$('frame').contentWindow||!game)return;if(m.t==='key')kb(m.code,m.d);if(m.t==='tick')blip();if(m.t==='mode')playing=m.p;if(m.t==='exit')leave();if(m.t==='ready'){ready=true;clearTimeout(tmr);$('wipe').classList.add('off')}});
+
+/* ================= loop ================= */
+const sv={};let last=0,bulbs=true;function loop(t){requestAnimationFrame(loop);const dt=Math.min(.04,(t-last)/1000);last=t;
+  const m=on.u||on.d?(on.L||on.R?.74:1):1,tx=((on.R?1:0)-(on.L?1:0))*m,ty=((on.d?1:0)-(on.u?1:0))*m;
+  for(const[a,g]of[['x',tx],['y',ty]]){const v='v'+a;if(calm)tilt[a]=g;else{tilt[v]+=((g-tilt[a])*620-tilt[v]*27)*dt;tilt[a]+=tilt[v]*dt}if(Math.abs(g-tilt[a])>.01||Math.abs(tilt[v])>.05)dirty=true;else tilt[a]=g}
+for(const k in sink){const g=on[k]?1:0;if(calm){if(sink[k]!==g){sink[k]=g;dirty=true}}else if(sink[k]!==g||sv[k]){const n=dt/2;for(let i=0;i<2;i++){sv[k]=(sv[k]||0)+((g-sink[k])*(g?2600:1100)-(sv[k]||0)*(g?82:32))*n;sink[k]+=sv[k]*n}if(Math.abs(g-sink[k])<.004&&Math.abs(sv[k])<.05){sink[k]=g;sv[k]=0}dirty=true}
+    if(k in glow){const q=glow[k]+(g-glow[k])*Math.min(1,dt*(g?40:9));const z=Math.abs(g-q)<.01?g:q;if(z!==glow[k]){glow[k]=z;dirty=true}if(ring[k]<1){ring[k]=Math.min(1,ring[k]+dt*3);dirty=true}}}
+  const b=calm?0:Math.floor(t/(playing?900:240));if(b!==bulb){bulb=b;bulbs=true}
+  if(!game&&rep&&(on.u||on.d)&&t>rep){move(on.d?1:-1);rep=t+140}
+  if(bulbs||dirty&&!playing){bulbs=false;draw(t)}if(dirty){dirty=false;move2()}}
+addEventListener('resize',()=>{size();labels()});size();labels();show();requestAnimationFrame(loop);route();
+window.cabinet={paint:move2,get s(){return{glow,on,game,cur,playing,tilt,sink,L,P}}};
+}
 </script>
 </body>
 </html>

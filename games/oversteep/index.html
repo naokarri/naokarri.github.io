@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Oversteep</title>
+<script src="../../cab.js" data-game="oversteep"></script>
 <meta name="claude:search" content="A retro pixel-art precision climbing game. You are a boy in striped pyjamas carrying a red tea kettle up ten dark floors of a collapsed house to his Nana. Hold to charge a jump in fixed notches, release to leap, and there is no steering in the air, so one miss can drop you several floors and spill the tea. Soapy ledges, sliding awnings, chimney drafts, dithered lantern light. Plays with keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -307,12 +308,10 @@ function size(){const w=innerWidth,h=innerHeight,tall=touch&&w/h<1;$('stage').cl
 addEventListener('resize',size);
 let prev=0,acc=0;function loop(t){requestAnimationFrame(loop);acc+=Math.min(.1,(t-prev)/1000||0);prev=t;while(acc>=DT){acc-=DT;tick()}render()}
 function boot(d){if(d?.run&&!load('run2',null))save('run2',d.run);const r=load('run2',null);$('cont').hidden=!r;if(r)$('cont').textContent='Continue in the '+ROOMS[roomOf(r.y)].n.toLowerCase();
-  $('keys').textContent=touch?'Hold the red button to charge, let go to jump. Hold a direction as you let go. You cannot steer in the air.':'Arrows or A and D to walk. Hold Space to charge, let go to jump. Hold a direction as you let go. You cannot steer in the air.';size();requestAnimationFrame(loop)}
+  $('keys').textContent=touch?'Hold the red button to charge, let go to jump. Hold a direction as you let go. You cannot steer in the air.':'Joystick to walk. Hold J to charge, let go to jump. Hold a direction as you let go. You cannot steer in the air.';size();requestAnimationFrame(loop)}
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:load('run2',null)}));if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 window.oversteep={step,fresh,solids,slopes,ROOMS,KW,KH,CH,DT,begin,render,put(x,r,h){begin();s.x=x;s.y=-r*H-h-KH;s.on=false;topY=s.y},get s(){return s},get mode(){return mode},get won(){return won}}
 }
 </script>
-<a id="arcadeBack" href="../../index.html" hidden style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#100c1ad9;color:#fbeed3;font:15px/1 'Pixelify Sans',ui-monospace,monospace;padding:9px 14px;text-decoration:none;box-shadow:0 0 0 2px #000">&larr; Arcade</a>
-<script>(function(){var inPlayer=false;try{inPlayer=window.parent!==window&&!!window.parent.document.getElementById('player')}catch(e){}if(!inPlayer)document.getElementById('arcadeBack').hidden=false})();</script>
 </body>
 </html>

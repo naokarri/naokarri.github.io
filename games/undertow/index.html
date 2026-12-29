@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Undertow</title>
+<script src="../../cab.js" data-game="undertow"></script>
 <meta name="claude:search" content="A retro pixel-art diving roguelite about pushing your luck. Swim down through caves that change every dive, grab salvage that weighs you down, and get back to the boat before your air runs out or the tide drags you under. Pay off a loan shark every third dive, buy better gear, and hunt for a sunken chapel bell. Dark dithered lantern light, eels, anglers and jellyfish. Keyboard or touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
@@ -267,7 +268,7 @@ function hud(){const M=maxAir(),w=Math.min(150,VW*.4),k=clamp(p.air/M,0,1),low=p
   const wt=weight(),c=cap(),v=bag.reduce((a,b)=>a+b.v,0);text(bag.length?`Bag £${v}`:'Bag empty',7,H-17,14,'#ffcf3f','left');B(g,DK,5,H-9,72,6);B(g,'#18303c',6,H-8,70,4);B(g,wt/c>.75?'#ff8398':'#eab840',6,H-8,70*Math.min(1,wt/c),4);
   for(let i=0;i<p.flares;i++){B(g,DK,VW-9-i*7,H-14,5,10);B(g,'#ff4d6d',VW-8-i*7,H-13,3,5);B(g,'#fbeed3',VW-8-i*7,H-8,3,3)}
   if(zoneT<2.6&&zoneN>=0){const a=zoneT<.3?zoneT/.3:zoneT>2?(2.6-zoneT)/.6:1;text(ZONES[zoneN].n,VW/2,H*.3,30,'#fbeed3','center',a)}
-  let h='';if(run.day===1&&!dying){if(t0<6)h=(touch?'Drag to swim, hold Kick to go faster.':'WASD to swim, hold Space to kick.')+' Kicking burns air.';else if(!bag.length&&t0<26)h='Swim over salvage to bag it. Weight slows you down.';else if(turned&&t0<TIDE+8)h='The longer you stay, the harder the sea pulls down.';else if(p.air<maxAir()*.48)h='Half your air is gone. The boat is straight up from where you started.'}else if(lev)h='Get out. Get out now.';if(h)text(h,VW/2,H-30,12,'#ffcf3f');
+  let h='';if(run.day===1&&!dying){if(t0<6)h=(touch?'Drag to swim, hold Kick to go faster.':'Joystick to swim, hold J to kick.')+' Kicking burns air.';else if(!bag.length&&t0<26)h='Swim over salvage to bag it. Weight slows you down.';else if(turned&&t0<TIDE+8)h='The longer you stay, the harder the sea pulls down.';else if(p.air<maxAir()*.48)h='Half your air is gone. The boat is straight up from where you started.'}else if(lev)h='Get out. Get out now.';if(h)text(h,VW/2,H-30,12,'#ffcf3f');
   if(dying&&dying>.6)text('Out of air',VW/2,H*.42,30,'#ff8398')}
 
 /* ================= flow and input ================= */
@@ -275,7 +276,7 @@ const labels=()=>{$('mSnd').textContent='Sound: '+(snd?'on':'off');$('mScan').te
 function setMode(m){mode=m;for(const k of['title','shore','menu'])$(k).hidden=m!==k;$('pad').hidden=!(touch&&m==='dive');kickB=false;if(m!=='dive'){stick.on=false;stick.x=stick.y=0;$('stick').hidden=true}size()}
 function begin(r){audio();run=r;if(r.haul&&r.haul.day===r.day-1)shore();else startDive();document.activeElement?.blur()}
 function pause(){if(mode==='dive'){setMode('menu');$('mT').textContent='Holding your breath';$('mP').textContent=`Dive ${run.day}, ${metres(p.y)}m down. Leaving now loses this dive's bag, and you start the dive again.`;$('mGo').textContent='Keep swimming';$('mGo').onclick=pause;labels()}else if(mode==='menu'&&$('mGo').onclick===pause)setMode('dive')}
-function home(){run=null;makeCave();newDiver();const r=load('run',null);$('cont').hidden=!r;if(r)$('cont').textContent=`Continue at dive ${r.day}`;$('keys').textContent=touch?'Drag on the left to swim. Kick is fast but burns air. Drop throws away your last find.':'WASD or arrows to swim, Space to kick, E for a flare, Q to drop your last find, Esc to pause.';setMode('title')}
+function home(){run=null;makeCave();newDiver();const r=load('run',null);$('cont').hidden=!r;if(r)$('cont').textContent=`Continue at dive ${r.day}`;$('keys').textContent=touch?'Drag on the left to swim. Kick is fast but burns air. Drop throws away your last find.':'Joystick to swim, J to kick, K for a flare, L to drop your last find, Esc to pause.';setMode('title')}
 $('start').onclick=()=>begin(freshRun());$('cont').onclick=()=>begin(load('run',null)||freshRun());$('dive').onclick=()=>{audio();run.haul=null;startDive();document.activeElement?.blur()};$('mQuit').onclick=home;
 $('mSnd').onclick=()=>{snd=!snd;save('snd',snd);audio();labels()};$('mScan').onclick=()=>{scan=!scan;save('scan',scan);labels()};
 addEventListener('keydown',e=>{if(mode==='dive'&&/^(Space|Arrow)/.test(e.code))e.preventDefault();if(e.repeat)return;keys[e.code]=true;if(e.code==='Escape'||e.code==='KeyP')pause();if(mode!=='dive'||dying)return;if(e.code==='KeyE'||e.code.startsWith('Shift'))flare();if(e.code==='KeyQ')dropLast()});
@@ -293,7 +294,5 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({run:load('run',null)}));if(ho
 window.undertow={begin,freshRun,tick,render,flood,homeDist,speed,weight,cap,maxAir,stick,kick(v){kickB=v},cost,KIT,DUE,nextDue,put(x,y){p.x=x;p.y=y;push(p,6);camX=x-VW/2;camY=y-H/2},get s(){return{mode,run,p,loot,beasts,up,cave,bag,pull,t0,lev,vents,GW,GH,T}}}
 }
 </script>
-<a id="arcadeBack" href="../../index.html" hidden style="position:fixed;left:10px;bottom:10px;z-index:9999;background:#100c1ad9;color:#fbeed3;font:15px/1 'Pixelify Sans',ui-monospace,monospace;padding:9px 14px;text-decoration:none;box-shadow:0 0 0 2px #000">&larr; Arcade</a>
-<script>(function(){var inPlayer=false;try{inPlayer=window.parent!==window&&!!window.parent.document.getElementById('player')}catch(e){}if(!inPlayer)document.getElementById('arcadeBack').hidden=false})();</script>
 </body>
 </html>
