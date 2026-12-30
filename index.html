@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <title>Night Arcade</title>
 <meta name="claude:search" content="A virtual arcade cabinet drawn in pixel art, holding ten original retro games. Move the joystick with WASD or the arrow keys and press the four buttons with I, J, K and L; the stick tilts and the buttons sink as you play. Boss rush, climbing, trading floor, diving, stealth, duelling, casino, fashion, a space shooter and a getaway driver. Works with a keyboard or by touch.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Ten free retro pixel-art games in one arcade machine. No sign-up, no downloads: grab the joystick and press start.">
+<meta name="theme-color" content="#0b0812"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
@@ -15,13 +16,14 @@ html,body{height:100%}
 body{margin:0;background:#0b0812;color:var(--bone);font:16px/1.35 "Pixelify Sans",ui-monospace,monospace;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 h1,h2,p{margin:0;font-weight:400}h1,h2{font-family:"Jersey 10",monospace;line-height:.85}
 [hidden]{display:none!important}
-#room{position:fixed;left:0;top:0;image-rendering:pixelated}#parts{position:fixed;left:0;pointer-events:none}
+#all{position:fixed;inset:0;overflow:hidden}#safe{display:block!important;position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#room{position:absolute;left:0;top:0;image-rendering:pixelated}#parts{position:absolute;left:0;pointer-events:none}
 #name,#screen,#hint,.b,#joy,.cap{position:absolute}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<canvas id="room" aria-hidden="true"></canvas><canvas id="parts" aria-hidden="true"></canvas>
+<div id="all"><canvas id="room" aria-hidden="true"></canvas><canvas id="parts" aria-hidden="true"></canvas>
 <style>
 #name{display:grid;place-items:center;font:400 40px/1 "Jersey 10",monospace;color:#fff6dc;text-shadow:0 .07em 0 #8c1c3c,0 .13em 0 #100c1a;letter-spacing:.06em;pointer-events:none;white-space:nowrap}
 #screen{background:#07050c;overflow:hidden;border-radius:14px/18px;container-type:size}
@@ -56,10 +58,17 @@ h1,h2,p{margin:0;font-weight:400}h1,h2{font-family:"Jersey 10",monospace;line-he
 .b:focus-visible,#joy:focus-visible{outline:3px solid var(--bone);outline-offset:3px}
 #bs,#be{border-radius:6px;font-size:22px}
 .cap{font:400 21px/1 "Jersey 10",monospace;text-align:center;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:var(--bone);text-shadow:0 2px 0 #000}
+/* phones only: thumbs rest on one big pad, so near enough is good enough */
+#touch{position:absolute;inset:0;touch-action:none}.phone .b,.phone #joy{pointer-events:none}.phone #bs,.phone #be{pointer-events:auto;z-index:2}.phone #screen{z-index:1}.phone .cap{z-index:1}.phone #hint{display:none}.side #name{display:none}
+.phone #games{overflow-y:auto;touch-action:pan-y;scrollbar-width:none;align-self:stretch}.phone #blurb{min-height:0}
+.up #list{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr);gap:10px;padding:14px 14px 10px}.up #info{order:0;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr);gap:3px 12px;padding:4px}.up #info img{grid-row:1/3;max-height:none;width:100%}.up #tag{align-self:end;font-size:15px}.up #blurb{align-self:start;font-size:12.5px;line-height:1.25}.up #list h1{font-size:34px}.up #when{font-size:12.5px;margin-top:3px}.up #games{order:1;font-size:25px}.up #games li{padding:.14em .4em .22em}.up #go{order:2;font-size:25px}
+.side #list{padding:12px 16px 8px;gap:6px 16px}.side #list h1{font-size:26px}.side #when{font-size:12px;margin-top:2px}.side #games{font-size:21px}.side #games li{padding:.1em .4em .18em}.side #info img{max-height:50cqh}.side #tag{font-size:14px}.side #blurb{font-size:12px;line-height:1.25}.side #go{font-size:22px}
 </style>
+<div id="touch" hidden></div>
 <div id="joy" role="img" aria-label="Joystick. Use W A S D or the arrow keys."></div>
 <button class="b" id="bi" aria-label="Button I">I</button><button class="b" id="bj" aria-label="Button J">J</button><button class="b" id="bk" aria-label="Button K">K</button><button class="b" id="bl" aria-label="Button L">L</button><button class="b" id="bs" aria-label="Start">Start</button><button class="b" id="be" aria-label="Escape: pause, then back to the game list">Esc</button>
 <span class="cap" id="ci"></span><span class="cap" id="cj"></span><span class="cap" id="ck"></span><span class="cap" id="cl"></span>
+</div><i id="safe" hidden></i>
 <script src="cab.js"></script>
 <script>
 {
@@ -78,7 +87,22 @@ const BT={i:{c:['#7a4a10','#c8901c','#ffcf3f','#fff0a0']},j:{c:['#70142c','#c02c
 /* ================= layout: everything is measured in chunky pixels ================= */
 const room=$('room'),R=room.getContext('2d'),base=document.createElement('canvas'),S=base.getContext('2d'),rear=document.createElement('canvas'),V=rear.getContext('2d'),shade=document.createElement('canvas');let P=3,L={},cur=0,game=null;
 const at=(e,x,y,w,h)=>{e.style.left=x*P+'px';e.style.top=y*P+'px';if(w){e.style.width=w*P+'px';e.style.height=h*P+'px'}};
-function size(){const w=innerWidth,h=innerHeight,tall=w/h<1.05;P=Math.max(2,Math.round(Math.min(w/(tall?200:420),h/(tall?400:235))));const vw=Math.ceil(w/P),vh=Math.ceil(h/P);
+const small=matchMedia('(pointer:coarse)');
+function size(){const w=innerWidth,h=innerHeight,ph=small.matches&&Math.min(w,h)<600?(w<h?'p':'l'):'',c=document.body.classList;c.toggle('phone',!!ph);c.toggle('up',ph==='p');c.toggle('side',ph==='l');$('touch').hidden=!ph;ph?phoneSize(w,h,ph):deskSize(w,h)}
+/* a phone held upright: big controls where thumbs land, with Start and Esc out of their way.
+   held sideways: the screen in the middle and a thumb on each side, like a handheld */
+function phoneSize(w,h,phone){const up=phone==='p';P=Math.max(2,Math.round(up?w/200:h/175));const vw=Math.ceil(w/P),vh=Math.ceil(h/P),rim=4,cs0=getComputedStyle($('safe')),inset=q=>Math.round((parseFloat(cs0['padding'+q])||0)/P),iT=inset('Top'),iB=inset('Bottom'),iL=inset('Left'),iR=inset('Right');let mq=0,ph=0,sw,sh,sx,sy,py=0,jx,jy,jr,br,b,s,e;
+  if(up){mq=15+iT;ph=clamp(Math.round((vh-iT-iB)*.37),104,156)+iB;sw=vw-12;const ah=vh-mq-6-ph-6;sh=Math.min(ah,Math.round(sw*1.32));ph+=Math.max(0,ah-sh)>>1;py=vh-ph;sx=6;sy=mq+6+Math.max(0,(py-mq-12-sh)>>1);const tiny=vw<178;br=tiny?12:15;jr=tiny?20:25;const gx=tiny?27:33,X=vw-8-br-3-gx,Y=Math.round(py+Math.min(ph-iB,146)*.6);
+    // the row climbs to the right, the way a thumb swings
+    b={j:[X-gx,Y+9],k:[X,Y+1],l:[X+gx,Y-9],i:[X-8,Y-(tiny?27:33)]};jx=Math.round(vw*.235);jy=Y+3;s=[(vw>>1)-18,py+11];e=[(vw>>1)+18,py+11]}
+  else{br=12;jr=23;const lw=60+Math.round(iL*.65),rw=82+Math.round(iR*.65),o=22,foot=Math.max(36,30+iB),room=vw-lw-rw-rim*2;sh=vh-foot;sw=Math.min(room,Math.round(sh*5/3));sh=Math.min(sh,Math.round(sw*.66));sx=lw+rim+((room-sw)>>1);sy=6+((vh-foot-sh)>>1);jx=Math.max(jr+4,Math.round((sx+iL*.5)/2)-2);jy=Math.round(vh*.58);
+    const X=vw-Math.max(o+br+7,Math.round((vw-sx-sw-rim+iR*.5)/2)),Y=Math.round(vh*.55);b={i:[X,Y-o],j:[X-o,Y],k:[X,Y+o],l:[X+o,Y]};s=[sx+(sw>>1)-18,sy+sh+12];e=[sx+(sw>>1)+18,sy+sh+12]}
+  L={phone,vw,vh,mq,ph,rim,sw,sh,cx:up?2:0,cw:up?vw-4:vw,sy,sx,py,fl:0,br,jx,jy,jr,tall:up,b,s,e};
+  for(const c of[room,base,rear]){c.width=vw;c.height=vh}room.style.width=vw*P+'px';room.style.height=vh*P+'px';paint();shade.width=vw;shade.height=vh;{const q=shade.getContext('2d');q.drawImage(base,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#06040c';q.fillRect(0,0,vw,vh)}
+  at($('screen'),sx,sy,sw,sh);at($('name'),L.cx,iT,L.cw,18);$('name').style.fontSize=14.2*P+'px';at($('joy'),jx-jr,jy-jr,jr*2,jr*2);
+  for(const k in b){const[x,y]=b[k],c=$('c'+k);at($('b'+k),x-br,y-br,br*2+1,br*2+1);c.style.fontSize=(up?17:14)+'px';c.style.transform='';if(up&&k==='i'){at(c,x+br+5,y-3);c.style.transform='none'}else if(up||k==='k')at(c,x,y+br+4);else at(c,x+(k==='j'?-9:k==='l'?1:0),k==='i'?y-br-10:y+br+5)}
+  for(const[k,q]of[['s',s],['e',e]])at($('b'+k),q[0]-17,q[1]-10,34,21);layer();fit();dirty=bulbs=true}
+function deskSize(w,h){const tall=w/h<1.05;P=Math.max(2,Math.round(Math.min(w/(tall?200:420),h/(tall?400:235))));const vw=Math.ceil(w/P),vh=Math.ceil(h/P);
   room.width=base.width=rear.width=vw;room.height=base.height=rear.height=vh;room.style.width=vw*P+'px';room.style.height=vh*P+'px';
   const mq=tall?20:19,ph=tall?92:62,rim=tall?5:8,top=mq+5,hn=9,ah=vh-top-ph-hn-4;let sw,sh;
   if(tall){sw=vw-rim*2-6;sh=Math.min(ah,Math.round(sw*1.35))}else{sh=ah;sw=Math.round(sh*5/3);const m=vw-rim*2-16;if(sw>m){sw=m;sh=Math.round(sw*.6)}}
@@ -90,7 +114,7 @@ function size(){const w=innerWidth,h=innerHeight,tall=w/h<1.05;P=Math.max(2,Math
   at($('joy'),L.jx-L.jr-5,L.jy-L.jr-9,L.jr*2+10,L.jr*2+14);for(const k in L.b){const[x,y]=L.b[k];at($('b'+k),x-br,y-br,br*2+1,br*2+1);$('b'+k).style.fontSize=br*1.25*P+'px'}
   const cs=Math.max(15,Math.min(24,6.6*P));for(const k in L.b){const[x,y]=L.b[k];const c=$('c'+k);c.style.fontSize=cs+'px';if(k==='i'){at(c,x+br+4,y-3);c.style.transform='none'}else at(c,x,y+br+4)}
   for(const k of'se'){at($('b'+k),L[k][0]-13,L[k][1]-5,27,11);$('b'+k).style.fontSize=6.6*P+'px'}layer();fit();dirty=true}
-function fit(){const w=L.sw*P,h=L.sh*P,vw=Math.max(w,L.tall?(game?.ptr?560:480):game?.ptr?960:820),k=w/vw;Object.assign($('frame').style,{width:vw+'px',height:Math.ceil(h/k)+'px',transform:`scale(${k})`})}
+function fit(){const w=L.sw*P,h=L.sh*P,vw=Math.max(w,L.phone==='p'?(game?.ptr?610:440):L.phone==='l'?(game?.id==='the-house'?900:game?.ptr?760:640):L.tall?(game?.ptr?560:480):game?.ptr?960:820),k=w/vw;Object.assign($('frame').style,{width:vw+'px',height:Math.ceil(h/k)+'px',transform:`scale(${k})`})}
 /* ================= what time is it in there? The arcade keeps the visitor's own clock ================= */
 const forced=new URLSearchParams(location.search).get('hour');let forcedH=forced===null?null:+forced%24;
 const now=()=>{const d=new Date();if(forcedH!==null)d.setHours(forcedH,17);return d},phase=(h=now().getHours())=>h<5?'late':h<8?'dawn':h<17?'day':h<23?'eve':'last';
@@ -143,6 +167,7 @@ function rearLive(t,x){const{vw,vh,cx,cw,fl}=L,Z=ROOM[ph0];if(cx<=16)return;cons
 function when(){const d=now(),h=d.getHours();$('when').textContent=`${h%12||12}:${String(d.getMinutes()).padStart(2,'0')} ${h<12?'am':'pm'}. ${ROOM[phase()].say}`}
 
 function paint(){rearPaint();when();const{vw,vh,cx,cw,mq,py,ph,sx,sy,sw,sh,fl,tall}=L,x=S;
+  if(L.phone==='l'){tex(x,0,0,vw,vh,PANEL,(i,j)=>{const st=((i+j*.9)%44+44)%44;return .34+j/vh*.3+(st<3?.3:st>5&&st<7?.18:0)});for(const y of[0,vh-2]){B(x,DK,0,y,vw,2);B(x,'#c8901c',0,y?y+1:0,vw,1)}B(x,DK,sx-6,sy-6,sw+12,sh+12);tex(x,sx-5,sy-5,sw+10,sh+10,FRAME,(i,j)=>.75-Math.min(i,j,sw+9-i,sh+9-j)*.13);B(x,'#000',sx-2,sy-2,sw+4,sh+4)}else{
   // body
   B(x,DK,cx-3,0,cw+6,vh);tex(x,cx-2,0,cw+4,vh,SIDE,(i,j)=>.62-Math.abs(i-cw/2)/cw*.35+(nz(i*.2,j*.02)-.5)*.2);B(x,'#ffcf3f',cx-2,0,1,vh);B(x,'#ffcf3f',cx+cw+1,0,1,vh);
   // marquee, lit from behind
@@ -153,6 +178,7 @@ function paint(){rearPaint();when();const{vw,vh,cx,cw,mq,py,ph,sx,sy,sw,sh,fl,ta
   const lip=tall?4:5;for(let j=0;j<ph-lip;j++){const e=Math.round(fl*j/(ph-lip)),X=cx-e,w=cw+e*2;B(x,DK,X-2,py+j,w+4,1)}
   tex(x,cx-fl,py+1,cw+fl*2,ph-lip-1,PANEL,(i,j,a,b)=>{const e=fl*j/(ph-lip);if(a<cx-e||a>=cx+cw+e)return null;const u=(a-vw/2)/(1+j/ph*.12);const st=((u+j*.9)%44+44)%44;return .3+j/ph*.35+(st<3?.32:st>5&&st<7?.2:0)+(hash(a*7,b*3)>.985?.5:0)});
   B(x,'#584c84',cx,py,cw,1);B(x,DK,cx-fl-2,vh-lip,cw+fl*2+4,lip);B(x,'#c8901c',cx-fl-1,vh-lip+1,cw+fl*2+2,lip-2);B(x,'#ffe890',cx-fl-1,vh-lip+1,cw+fl*2+2,1);
+  }
   // joystick plate: a bevelled steel square with four screws
   const p=L.jr+1,q=Math.round(p*.84),jx=L.jx,jy=L.jy+2,cut=4,pl=(o,c,dy=0)=>{for(let j=-q-o;j<=q+o;j++){const e=Math.max(0,cut-(q+o-Math.abs(j)));B(x,c,jx-p-o+e,jy+j+dy,(p+o)*2+1-e*2,1)}};
   pl(1,DK,3);pl(1,DK);pl(0,'#5a6480');pl(-1,'#8a98ac');for(let j=-q+2;j<=q-2;j++){const e=Math.max(0,cut-(q-1-Math.abs(j)))+1;B(x,j<-q*.35?'#a4b2c0':j<q*.45?'#7c8aa0':'#646f8a',jx-p+e+1,jy+j,(p-e)*2-1,1)}
@@ -168,7 +194,7 @@ let lamp=0,bulbs=true,waitGlow=0;const on={},tilt={x:0,y:0,vx:0,vy:0},sink={i:0,
 const DEMO=!!window.DEMO,labs=()=>stage!=='on'?{}:game?game.lab:DEMO?{j:'Choose',k:'Time',l:'Intro'}:{j:'Choose'};
 function draw(t){const x=R;x.drawImage(rear,0,0);rearLive(t,x);x.drawImage(base,0,0);const{cx,cw,mq}=L;
   // bulbs chasing round the marquee
-  const n=Math.floor(cw/9),o=(cw-(n-1)*9)/2;for(let i=0;i<n;i++){const lit=lamp>.5&&(calm||(i+bulb)%3!==0);for(const y of[2,mq+1])B(x,lit?'#fff4b0':'#a8542c',cx+o+i*9,y,2,2)}
+  const n=L.phone==='l'?0:Math.floor(cw/9),o=(cw-(n-1)*9)/2;for(let i=0;i<n;i++){const lit=lamp>.5&&(calm||(i+bulb)%3!==0);for(const y of[2,mq+1])B(x,lit?'#fff4b0':'#a8542c',cx+o+i*9,y,2,2)}
   // unlit when it is off, and a little dimmer in the small hours
   const dim=1-lamp,nt=ph0==='late'?.2:ph0==='last'?.08:0,veil=(a,X,Y,w,h)=>{if(a>.01){x.globalAlpha=a;B(x,'#06040c',X,Y,w,h);x.globalAlpha=1}};veil(dim*.6,cx-2,0,cw+4,mq+4);const va=Math.max(nt,dim*.45);if(va>.01){x.globalAlpha=va;x.drawImage(shade,0,0);x.globalAlpha=1}$('name').style.opacity=.16+lamp*.84}
 
@@ -188,13 +214,13 @@ function cap(k,c,lit){const r=L.br,W=r*2+5,H=r*2+9;return cv(W,H,x=>{const X=r+2
   for(let a=0;a<40;a++){const t=Math.PI*(1.02+a/40*.62),px=X+Math.cos(t)*(r-3),py=Y+Math.sin(t)*(ry-3);B(x,lit?'#ffffff':c[3],px,py,1,1)}
   const g=G5[k],o=c===OFF?'#6c648c':c[0];glyph(x,g,X-2,Y-2,lit?'#ffffff':c[3]);glyph(x,g,X-2,Y-3,lit?c[0]:o)})}
 function bar(w,c,lit){return cv(29,13,x=>{B(x,DK,1,0,27,12);B(x,DK,0,1,29,10);B(x,c[0],1,8,27,3);B(x,lit?c[2]:c[1],1,1,27,7);B(x,c[3],2,1,25,1);B(x,c[3],1,2,1,4);B(x,c[0],2,10,25,1);let X=Math.round((29-w.length*4+1)/2);for(const q of w){glyph(x,G3[q],X,2,DK);X+=4}})}
-function sprites(){const r=L.tall?10:8;SP={ball:cv(r*2+5,r*2+5,x=>orb(x,r+2,r+2,r,['#7a1430','#b8243c','#f0485a','#ff8c84','#ffe8dc'])),r,on:{},off:{},dim:{},halo:{},
+function sprites(){const r=L.phone?11:L.tall?10:8;SP={ball:cv(r*2+5,r*2+5,x=>orb(x,r+2,r+2,r,['#7a1430','#b8243c','#f0485a','#ff8c84','#ffe8dc'])),r,on:{},off:{},dim:{},halo:{},
   rim:cv(7,7,x=>disc(x,DK,3,3,3,3)),shaft:cv(5,5,x=>{disc(x,'#7c8aa4',2,2,2,2);B(x,'#c4d4dc',0,1,2,3);B(x,'#f4fafa',1,1,1,3)}),
   boot:[.5,.42,.33].map((f,n)=>{const w=Math.round(L.jr*f),h=Math.round(w*.8);return cv(w*2+3,h*2+3,x=>{disc(x,DK,w+1,h+1,w+1,h+1);disc(x,['#2c2648','#3a3360','#4c4478'][n],w+1,h+1,w,h);disc(x,['#1c1830','#2c2648','#3a3360'][n],w+1,h+2,w-1,h-1)})}),
   shade:cv(r*2+7,r+5,x=>disc(x,'#000',r+3,(r+4)>>1,r+1,(r+2)/2)),
   s:[bar('START',['#8c8494','#f0e4cc','#fffbe0','#ffffff'],false),bar('START',['#8c8494','#f0e4cc','#fff4b0','#ffffff'],true)],e:[bar('ESC',['#803428','#f08c50','#ffb880','#ffd0a0'],false),bar('ESC',['#803428','#f08c50','#ffc890','#ffe8c8'],true)]};
   for(const k of'ijkl'){const K=k.toUpperCase(),c=BT[k].c;SP.off[k]=cap(K,c,false);SP.on[k]=cap(K,c,true);SP.dim[k]=cap(K,OFF,false);const n=L.br+9;SP.halo[k]=cv(n*2+1,n*2+1,x=>{for(let d=0;d<4;d++){x.globalAlpha=.16;disc(x,c[2],n,n,n-d*2,n-1-d*2)}})}}
-function layer(){DPR=Math.min(3,window.devicePixelRatio||1);oy=Math.max(0,L.py-14);parts.width=Math.round(L.vw*P*DPR);parts.height=Math.round((L.vh-oy)*P*DPR);parts.style.top=oy*P+'px';parts.style.width=L.vw*P+'px';parts.style.height=(L.vh-oy)*P+'px';sprites()}
+function layer(){DPR=Math.min(3,window.devicePixelRatio||1);oy=L.phone==='l'?0:Math.max(0,L.py-14);parts.width=Math.round(L.vw*P*DPR);parts.height=Math.round((L.vh-oy)*P*DPR);parts.style.top=oy*P+'px';parts.style.width=L.vw*P+'px';parts.style.height=(L.vh-oy)*P+'px';sprites()}
 // draw a sprite by its centre, at any fraction of a pixel, optionally stretched
 function stamp(c,x,y,sx=1,sy=1,a=1){if(a<=0)return;Q.globalAlpha=Math.min(1,a);const u=P*DPR,w=c.width*sx,h=c.height*sy;Q.drawImage(c,Math.round((x+.5-w/2)*u),Math.round((y+.5-h/2-oy)*u),Math.round(w*u),Math.round(h*u));Q.globalAlpha=1}
 function move2(){Q.clearRect(0,0,parts.width,parts.height);Q.imageSmoothingEnabled=false;const lab=labs(),u=P*DPR;
@@ -288,6 +314,22 @@ for(const k of'ijklse'){const b=$('b'+k);b.addEventListener('pointerdown',e=>{e.
 const joy=$('joy');let jp=null;const jm=e=>{if(e.pointerId!==jp)return;const r=joy.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)/(r.width/2),y=(e.clientY-r.top-r.height/2)/(r.height/2),m=Math.hypot(x,y),a=Math.atan2(y,x),q=m<.22?-1:((Math.round(a/(Math.PI/4))%8)+8)%8;set('R',[0,1,7].includes(q),'t');set('d',[1,2,3].includes(q),'t');set('L',[3,4,5].includes(q),'t');set('u',[5,6,7].includes(q),'t')};
 joy.addEventListener('pointerdown',e=>{e.preventDefault();if(jp!==null)return;jp=e.pointerId;joy.setPointerCapture(jp);jm(e)});joy.addEventListener('pointermove',jm);for(const q of['pointerup','pointercancel'])joy.addEventListener(q,e=>{if(e.pointerId!==jp)return;jp=null;for(const k of'udLR')set(k,false,'t')});joy.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('contextmenu',e=>e.preventDefault());
+/* ================= thumbs ================= */
+{const T=$('touch'),F=new Map(),buzz=()=>{try{navigator.vibrate?.(9)}catch{}},D=(k,x,y)=>Math.hypot(x-L.b[k][0]*P,y-L.b[k][1]*P);
+  // left thumb: take hold of the stick, or put a thumb down anywhere on that side and push from there
+  const steer=f=>{const x=f.x-f.ox,y=f.y-f.oy,m=Math.hypot(x,y),R=L.jr*P*1.3;if(m>R&&f.free){f.ox+=x*(1-R/m);f.oy+=y*(1-R/m)}const q=m<L.jr*P*.26?-1:((Math.round(Math.atan2(y,x)/(Math.PI/4))%8)+8)%8;set('R',[0,1,7].includes(q),'t');set('d',[1,2,3].includes(q),'t');set('L',[3,4,5].includes(q),'t');set('u',[5,6,7].includes(q),'t')};
+  // right thumb: the nearest button wins, and you can roll from one to the next
+  const press=(f,id)=>{let n=null,m=L.br*P*2.1;for(const k of'ijkl'){const d=D(k,f.x,f.y)*(k===f.k?.72:1);if(d<m){m=d;n=k}}if(n===f.k)return;if(f.k)set(f.k,false,'f'+id);f.k=n;if(n){set(n,true,'f'+id);buzz()}};
+  T.addEventListener('pointerdown',e=>{e.preventDefault();try{T.setPointerCapture(e.pointerId)}catch{}const x=e.clientX,y=e.clientY,mid=L.phone==='p'?(L.jx+L.b.j[0])/2*P+6:innerWidth/2,f={x,y,k:null};if(x<mid){if([...F.values()].some(q=>q.stick))return;const cx=L.jx*P,cy=L.jy*P;f.stick=true;f.free=Math.hypot(x-cx,y-cy)>L.jr*P*1.5;f.ox=f.free?x:cx;f.oy=f.free?y:cy;F.set(e.pointerId,f);steer(f)}else{F.set(e.pointerId,f);press(f,e.pointerId)}});
+  T.addEventListener('pointermove',e=>{const f=F.get(e.pointerId);if(!f)return;f.x=e.clientX;f.y=e.clientY;f.stick?steer(f):press(f,e.pointerId)});
+  const end=e=>{const f=F.get(e.pointerId);if(!f)return;F.delete(e.pointerId);if(f.stick)for(const k of'udLR')set(k,false,'t');else if(f.k)set(f.k,false,'f'+e.pointerId);audio()};for(const q of['pointerup','pointercancel','lostpointercapture'])T.addEventListener(q,end);
+  for(const k of'se')$('b'+k).addEventListener('pointerdown',()=>L.phone&&buzz());
+  // on a phone you can also just tap what is on the screen
+  const sc=$('screen');let tp=null;const tap=(e,d)=>{const q=sc.getBoundingClientRect(),z=$('frame').offsetWidth/q.width;send({t:'tap',d,x:(e.clientX-q.left)*z,y:(e.clientY-q.top)*z})};
+  sc.addEventListener('pointerdown',e=>{if(!L.phone||stage!=='on'||!game||!ready||tp!==null)return;e.preventDefault();tp=e.pointerId;try{sc.setPointerCapture(tp)}catch{}audio();tap(e,1)});sc.addEventListener('pointermove',e=>{if(e.pointerId===tp)tap(e,2)});for(const q of['pointerup','pointercancel'])sc.addEventListener(q,e=>{if(e.pointerId!==tp)return;tp=null;audio();tap(e,q==='pointerup'?0:3)});
+  const start=()=>{audio();jingle();location.hash=LIST[cur].id},ok=()=>L.phone&&stage==='on'&&!game;
+  [...$('games').children].forEach((l,i)=>l.addEventListener('click',()=>{if(!ok())return;if(cur===i)start();else{audio();cur=i;blip();show()}}));$('go').addEventListener('click',()=>ok()&&start());$('pic').addEventListener('click',()=>ok()&&start());
+  for(const q of['gesturestart','dblclick'])document.addEventListener(q,e=>e.preventDefault(),{passive:false});const again=()=>{scrollTo(0,0);if(L.phone||small.matches){size();labels()}};addEventListener('orientationchange',()=>{for(const q of[60,350,900])setTimeout(again,q)});window.visualViewport?.addEventListener('resize',()=>setTimeout(again,60));addEventListener('scroll',()=>scrollTo(0,0))}
 addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus()){clear();send({t:'pause'})}else if(document.activeElement===$('frame'))focus()},0));
 addEventListener('pointerdown',e=>{if(stage!=='on'&&!e.target.closest?.('.b,#joy')){if(stage==='off')powerOn();else if(performance.now()-t0>350)introEnd()}});
 addEventListener('keydown',e=>{if(stage==='off'&&!e.repeat&&!KEYS[e.code]&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/Tab|Shift/.test(e.code))powerOn()});

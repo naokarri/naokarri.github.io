@@ -32,6 +32,9 @@ if(G){
   const up=m=>window.parent.postMessage({cab:1,...m},'*');
   // the cabinet is the only controller here, so games never switch to their own touch pads
   const mm=window.matchMedia.bind(window);window.matchMedia=q=>/pointer:\s*coarse/.test(q)?{matches:false,media:q,addEventListener(){},removeEventListener(){}}:mm(q);
+  // phones only let sound start from a real touch, so wake it whenever one arrives
+  const AX=window.AudioContext||window.webkitAudioContext,made=[];if(AX)window.AudioContext=window.webkitAudioContext=class extends AX{constructor(...a){super(...a);made.push(this)}};
+  const wake=()=>{for(const a of made)if(a.state!=='running'&&a.state!=='closed')a.resume().catch(()=>{})};
   const CODES=/^(Key[WASDIJKL]|Arrow(Up|Down|Left|Right)|Enter|NumpadEnter|Escape)$/;
   for(const t of['keydown','keyup'])addEventListener(t,e=>{if(!e.isTrusted||e.ctrlKey||e.metaKey||e.altKey)return;e.stopImmediatePropagation();if(CODES.test(e.code)||e.code==='Space')e.preventDefault();if(!e.repeat)up({t:'key',code:e.code,d:t==='keydown'})},true);
   addEventListener('blur',e=>{if(e.target===window)e.stopImmediatePropagation()},true);
@@ -97,7 +100,7 @@ if(G){
   function pause(force){if(!playing()||force&&paused())return;tapKey(G.ptr?'Space':'Escape')}
 
   /* ---- pointer for the two games that need one ---- */
-  let px=0,py=0,pv=0,lock=null,downAt=null;
+  let px=0,py=0,pv=0,lock=null,downAt=null,tp=null;
   const rect=()=>$('view').getBoundingClientRect(),W=400,H=240,toS=(x,y,r=rect())=>[r.left+x/W*r.width,r.top+y/H*r.height];
   function targets(){const r=rect(),l=[],add=(o,x,y,R)=>{const[a,b]=toS(x,y,r);l.push({o,x:a,y:b,R})};
     if(id==='the-house'){for(const p of house.s.folk)if(p.st!=='out')add(p,p.x,p.y-11,30);for(const t of house.s.tabs)add(t,t.x,t.y,26)}
@@ -107,10 +110,17 @@ if(G){
   function point(dt){const act=playing();pt.hidden=!act;if(!act)return;if(!px){px=innerWidth*.4;py=innerHeight*.5}
     const x=(on.sr?1:0)-(on.sl?1:0),y=(on.sd?1:0)-(on.su?1:0),m=Math.hypot(x,y);
     if(m){lock=null;pv=Math.min(1,pv+dt*3.2);const s=(230+760*pv)*dt/m;px+=x*s;py+=y*s}
-    else{pv=0;const l=targets();let t=lock&&l.find(q=>q.o===lock);if(!t){let d=1e9;for(const q of l){const e=Math.hypot((q.x-px)*(id==='runway'&&q.R===46?1:1),(q.y-py)*(q.R===46?.45:1));if(e<q.R&&e<d){d=e;t=q}}lock=t?.o||null}
+    else if(tp)pv=0;else{pv=0;const l=targets();let t=lock&&l.find(q=>q.o===lock);if(!t){let d=1e9;for(const q of l){const e=Math.hypot((q.x-px)*(id==='runway'&&q.R===46?1:1),(q.y-py)*(q.R===46?.45:1));if(e<q.R&&e<d){d=e;t=q}}lock=t?.o||null}
       if(t){const k=Math.min(1,dt*16);px+=(t.x-px)*k;py+=(t.y-py)*k}}
     px=Math.max(4,Math.min(innerWidth-6,px));py=Math.max(4,Math.min(innerHeight-6,py));pt.style.transform=`translate(${Math.round(px)}px,${Math.round(py)}px)`;send('pointermove',px,py)}
   function press(d){if(d){downAt=[px,py];const e=document.elementFromPoint(px,py),b=e?.closest('button');if(b){if(!b.disabled)b.click();downAt=null;return}send('pointerdown',px,py)}else if(downAt){send('pointerup',...downAt);downAt=null}}
+
+  /* ---- a finger on the glass (phones). d: 1 down, 2 moving, 0 up, 3 cancelled ---- */
+  function tap(m){const{x,y,d}=m;if(d===1){tp={x,y,ly:y,far:false,ptr:G.ptr&&playing()};if(tp.ptr){px=x;py=y;lock=null;send('pointermove',px,py);press(true)}return}
+    if(!tp)return;if(Math.hypot(x-tp.x,y-tp.y)>10)tp.far=true;if(tp.ptr){if(playing()){px=x;py=y}if(d!==2){if(tp.far&&downAt)downAt=[x,y];press(false);tp=null}return}
+    const o=nav();if(d===2){if(tp.far&&o)o.scrollTop-=y-tp.ly;tp.ly=y;return}const far=tp.far;tp=null;if(far||d===3||playing())return;
+    if(atTitle()&&state==='attract'){begin();return}if(atTitle()&&state==='menu'){[...document.querySelectorAll('#cab .c div')].forEach((e,i)=>{const r=e.getBoundingClientRect();if(y>=r.top&&y<=r.bottom&&x>=r.left&&x<=r.right)opts[i]?.click()});return}
+    const e=document.elementFromPoint(x,y)?.closest('button,input');if(!e||e.disabled||!o?.contains(e))return;sync();mark(e);if(e.type==='range'){const r=e.getBoundingClientRect();e.value=+e.min+(x-r.left)/r.width*((+e.max||100)-+e.min);for(const t of['input','change'])e.dispatchEvent(new Event(t,{bubbles:true}))}else e.click();sync()}
 
   /* ---- small helpers for aiming ---- */
   function assist(){
@@ -143,7 +153,7 @@ if(k==='start'){if(d){if(!playing())start();else if(paused())tapKey('Space')}ret
     if(p!==wasP){wasP=p;up({t:'mode',p});if(!p)clear();else for(const k in DIR)if(on[k]&&!G.ptr)key(DIR[k],true)}
     if(!p){sync();const d=['u','d','l','r'].find(k=>on['s'+k]);if(d&&t>rep&&rep){step(d);rep=t+(sel?.type==='range'?70:130)}}
     if(G.ptr)point(dt);assist();requestAnimationFrame(frame)}
-  addEventListener('message',e=>{const m=e.data;if(!m||m.cab!==2||e.source!==window.parent)return;if(m.t==='in')input(m.k.startsWith('stick-')?'s'+m.k.slice(6):m.k,m.d);if(m.t==='pause'){clear();pause(true)}});
+  addEventListener('message',e=>{const m=e.data;if(!m||m.cab!==2||e.source!==window.parent)return;if(m.t==='in'||m.t==='tap')wake();if(m.t==='tap')tap(m);if(m.t==='in')input(m.k.startsWith('stick-')?'s'+m.k.slice(6):m.k,m.d);if(m.t==='pause'){clear();pause(true)}});
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else boot();
 }
 }
