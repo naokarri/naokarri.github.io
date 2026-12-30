@@ -12,3 +12,8 @@ One arcade cabinet, nine games: https://naokarri.github.io
 2. Its title screen is a `#title` section holding its start buttons. Its other menus have the class `over`. Its main button has the class `go`.
 3. Add `thumbs/<id>.webp`.
 4. Add an entry to the list at the top of `cab.js`, saying what the joystick and I, J, K and L do.
+
+## Good to know
+- The arcade follows the visitor's clock: day, evening, last orders, after midnight, dawn. Add `?hour=2` to the address to see another time.
+- The naokarri intro plays once per visit. A link straight to a game (`#grudge`) skips it.
+- `window.EGG` in `cab.js` draws the objects that link the games. They are scenery only.

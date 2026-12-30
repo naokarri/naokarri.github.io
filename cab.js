@@ -145,3 +145,32 @@ if(k==='start'){if(d){if(!playing())start();else if(paused())tapKey('Space')}ret
   if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else boot();
 }
 }
+
+/* The nine games happen in one town. These are the things that turn up in more than one of them.
+   They are scenery only: nothing here can be touched, collected or bumped into. */
+window.EGG=(()=>{
+  const P={o:'#100c1a',r:'#d8404c',R:'#7c1c34',p:'#ff9a88',g:'#ffcf3f',G:'#a8641f',l:'#fff4ac',w:'#fbeed3',s:'#a8b8c0',S:'#4c5a6c',t:'#2fc4b2',T:'#18606c',b:'#5c98c8',B:'#1c3454',n:'#6c9850',N:'#2c5038',m:'#d8a030',M:'#8c5c18',k:'#eeb48a',v:'#6a4888',V:'#34203c',h:'#6b4434'};
+  const A={
+   kettle:['....ooo....','...oGGGo...','..oorroo...','.oprrrrRooo','oprrrrrRRro','orrrrrrRRo.','orrrrrrRRo.','.oRRRRRRo..','..oooooo...'],
+   kite:['....o....','...ogo...','..oggro..','.ogggrro.','ogggGrrro','.orrRggo.','..orRgo..','...oro...','....o....','...w.....','....w....','...w.....'],
+   crown:['o..o.o..o','og.ogo.go','oggogoggo','ogggrgggo','oGGGGGGGo','.ooooooo.'],
+   bell:['....o....','...oGo...','..olggo..','.olgggGo.','.olgggGo.','.olgggGo.','olggggGGo','oGGGGGGGo','.ooohooo.'],
+   jacket:['.....oso.....','....os.so....','..oommwmmoo..','.ommmwrwmmmo.','ommmmmrmmmmMo','ommMmmrmmMmMo','ommommrmmommo','ommommgmmommo','omoommmmMoomo','.o.ommgmMo.o.','...ommmmMo...','...ooooooo...'],
+   trader:['..ooo..','.ohhho.','.okkko.','okokoko','ommkmmo','ommrmmo','.ommmo.'],
+   ship:['..oo.......','.orrooooo..','osswwwbBwo.','oSwwwwwwwwo','.orroooooo.','..oo.......'],
+   statue:['..ooo..','.owwso.','.owwso.','..oso..','.owwso.','owwwsso','owowsso','osowsoo','.owwso.','.owoso.','.owoso.','ooSSSoo'],
+   hill:['bbbbbbbbgbbb','bbbbbbbgrbbb','bbbwbbbbwbbb','bbbbbbbwbbbb','bbnnbbwbbbbb','bnnnnbbbbbbb','bbnhbbobbobb','nnnhnnonnonn','nnnnnnnnnnnn','NNNNNNNNNNNN'],
+   lost:['VVVVVVVV','VVVVVVVV','VvVVVVVV','VVVVVVvV','VVVVVVVV','VVvVVVVV','VVVVVVVV','VVVVVVVV','VVVVVVVV']};
+  const L={H:['101','101','111','101','101'],A:['010','101','111','101','101'],L:['100','100','100','100','111'],C:['111','100','100','100','111'],Y:['101','101','010','010','010'],O:['111','101','101','101','111'],N:['111','101','101','101','101'],V:['101','101','101','101','010'],E:['111','100','110','100','111'],F:['111','100','110','100','100'],I:['1','1','1','1','1'],D:['110','101','101','101','110']};
+  const px=(x,c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
+  function put(x,k,X,Y,a=1){const o=x.globalAlpha;x.globalAlpha=o*a;A[k].forEach((r,j)=>{[...r].forEach((c,i)=>{if(P[c])px(x,P[c],X+i,Y+j)})});x.globalAlpha=o}
+  function word(x,s,X,Y,c){for(const q of s){const m=L[q];if(!m){X+=3;continue}m.forEach((r,j)=>[...r].forEach((b,i)=>b==='1'&&px(x,c,X+i,Y+j)));X+=m[0].length+1}}
+  // a picture in a brass frame
+  function frame(x,k,X,Y){const h=A[k].length,w=A[k][0].length;px(x,P.o,X-3,Y-3,w+6,h+6);px(x,P.g,X-2,Y-2,w+4,h+4);px(x,P.G,X-1,Y-1,w+3,h+3);px(x,P.o,X-1,Y-1,w+2,h+2);put(x,k,X,Y)}
+  // the Halcyon, at the end of its pier. Y is the waterline. lit: 0 dark, 1 open. built: how much of it exists
+  function pier(x,X,Y,lit=1,built=1,ink='#1a1430',sign=true){for(let i=0;i<78;i+=6)px(x,ink,X+i,Y-6,1,8);px(x,ink,X,Y-7,78*Math.max(.45,built),2);if(built<1)return;
+    px(x,ink,X+34,Y-19,36,12);px(x,ink,X+30,Y-15,44,8);for(let j=0;j<8;j++){const w=Math.round(9*Math.sqrt(1-(j/8)**2));px(x,ink,X+52-w,Y-19-j,w*2,1)}px(x,ink,X+52,Y-32,1,6);for(const a of[34,67]){px(x,ink,X+a,Y-24,4,8);px(x,ink,X+a+1,Y-27,2,3)}
+    if(!lit)return;for(let i=0;i<9;i++)px(x,i%2?'#ffcf3f':'#ff8c50',X+33+i*4,Y-11,2,2);for(let i=0;i<7;i++)px(x,'#ffe88c',X+2+i*4.4,Y-9,1,1);px(x,'#ff5a6e',X+52,Y-33,2,1);if(sign)word(x,'HALCYON',X+39,Y-18,'#ffcf3f')}
+  // a poster for it
+  function poster(x,X,Y){px(x,P.o,X-1,Y-1,33,30);px(x,'#e8c48c',X,Y,31,28);px(x,'#e0784c',X+1,Y+1,29,17);px(x,'#ffcf6c',X+1,Y+12,29,6);px(x,'#2c6470',X+1,Y+18,29,2);x.save();x.beginPath();x.rect(X+1,Y+1,29,19);x.clip();pier(x,X-36,Y+19,1,1,'#3a1c40',false);x.restore();word(x,'HALCYON',X+2,Y+22,'#7c1c34')}
+  return{put,word,frame,pier,poster}})();

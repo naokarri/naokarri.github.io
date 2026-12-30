@@ -285,9 +285,11 @@ const room=(()=>{const c=cv(W,H),x=c.getContext('2d');
   slab(x,0,78,W,14,WOOD,(i,j)=>i%32<2?-.5:i%32===2?.2:0);B(x,'#eab840',0,78,W,1);B(x,DK,0,93,W,2);
   // door for the man in the coat
   B(x,DK,38,58,42,38);tex(x,41,61,36,34,['#0c0a14','#1c1830','#383058'],(i,j)=>.7-j/50-Math.abs(i-18)/40);slab(x,38,56,42,4,WOOD);slab(x,37,58,4,37,WOOD);slab(x,77,58,4,37,WOOD);
+  B(x,'#8a6428',50,68,19,9);B(x,DK,51,69,17,7);EGG.word(x,'VANE',52,70,'#c8901c');B(x,'#d8404c',50,72,19,1);
   // phone booths
   for(const X of[2,378]){slab(x,X,104,20,46,RED,(i,j)=>i>3&&i<16&&j>4&&j<24?-.5:0);slab(x,X-1,102,22,4,BRASS);B(x,DK,X+4,128,12,12);B(x,'#454a5c',X+5,129,10,10);B(x,'#a8b8c0',X+8,132,4,4)}
   slab(x,DESK.x-27,DESK.y,54,26,WOOD,(i,j)=>i%18<1?-.4:0);slab(x,DESK.x-29,DESK.y-4,58,6,WOOD);B(x,DK,DESK.x-20,DESK.y-11,12,8);B(x,'#fbeed3',DESK.x-19,DESK.y-10,10,6);B(x,DK,DESK.x+8,DESK.y-12,10,9);B(x,'#d05c50',DESK.x+9,DESK.y-11,8,4);B(x,'#6b4434',DESK.x+11,DESK.y-7,4,3);ball(x,DESK.x-1,DESK.y-10,4,3,GREEN);B(x,'#eab840',DESK.x-1,DESK.y-7,1,4);
+  EGG.put(x,'kettle',DESK.x+19,DESK.y-13);
   slab(x,MUG.x-21,MUG.y,42,26,WOOD);slab(x,MUG.x-23,MUG.y-4,46,6,WOOD);slab(x,MUG.x-9,MUG.y-27,18,23,BRASS);ball(x,MUG.x,MUG.y-28,7,3,BRASS);B(x,DK,MUG.x-2,MUG.y-10,4,4);for(const q of[-17,13]){B(x,DK,MUG.x+q-1,MUG.y-10,7,7);B(x,'#fffbe8',MUG.x+q,MUG.y-9,5,5)}return c})();
 const crowd=Array.from({length:54},(_,i)=>({x:i*7.6+rnd(3),y:70+rnd(-4,4),s:pick(['#c98a6a','#8d5746','#e3b08c','#6f4038']),c:pick(['#5c3a5c','#34506c','#7a4034','#3c5c48','#7a6a40']),h:pick(['#241820','#4a2c28','#8c6c40','#6c6878']),f:rnd(TAU)})).filter(c=>c.x<32||c.x>88);
 const LW=W/2,LH=H/2,lc=cv(LW,LH),lx=lc.getContext('2d'),li=lx.createImageData(LW,LH),LT=[[66,54,104],[124,104,146],[200,176,180],[255,246,228]];
