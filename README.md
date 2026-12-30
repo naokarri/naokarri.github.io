@@ -1,6 +1,6 @@
 # Night Arcade
 
-One arcade cabinet, nine games: https://naokarri.github.io
+One arcade cabinet, ten games: https://naokarri.github.io
 
 - `index.html`: the cabinet (screen, joystick, buttons, game list)
 - `cab.js`: the game list, and the wiring that turns cabinet controls into each game's keys

@@ -19,6 +19,8 @@ window.ARCADE=[
   stick:'Point',lab:{i:'Pause',j:'Select',k:'Next',l:'Previous'},keys:{i:'Space',k:'KeyE',l:'KeyQ'},ptr:true},
  {id:'runway',name:'Runway',tag:'Backstage frenzy',col:'#ff5c93',blurb:'Dress five models before they are called, mend tears, dye pieces and slap away a rival’s thieving hand.',
   stick:'Point',lab:{j:'Pick, drop',k:'Rail left',l:'Rail right'},keys:{k:'KeyA',l:'KeyD'},ptr:true},
+ {id:'getaway',name:'Getaway',tag:'Night driver',col:'#e8503c',blurb:'Learn a seaside town by day and do a few odd favours. By night, rob the casino and lose the police.',
+  stick:'Drive',lab:{j:'Drift',k:'Boost',l:'Horn'},note:'Drifting fills your boost. The horn also calls in a favour.',keys:{j:'Space',k:'ShiftLeft',l:'KeyE'}},
  {id:'echo-squadron',name:'Echo Squadron',tag:'Fly with yourself',col:'#2fa894',blurb:'Every time you crash, your last flight comes back to fly beside you. Five sectors. Crash usefully.',
   stick:'Fly',lab:{j:'Fire',k:'Focus',l:'Destruct'},note:'Hold L to blow yourself up on purpose.',keys:{j:'Space',k:'ShiftLeft',l:'KeyE'}}
 ];
@@ -161,7 +163,7 @@ window.EGG=(()=>{
    statue:['..ooo..','.owwso.','.owwso.','..oso..','.owwso.','owwwsso','owowsso','osowsoo','.owwso.','.owoso.','.owoso.','ooSSSoo'],
    hill:['bbbbbbbbgbbb','bbbbbbbgrbbb','bbbwbbbbwbbb','bbbbbbbwbbbb','bbnnbbwbbbbb','bnnnnbbbbbbb','bbnhbbobbobb','nnnhnnonnonn','nnnnnnnnnnnn','NNNNNNNNNNNN'],
    lost:['VVVVVVVV','VVVVVVVV','VvVVVVVV','VVVVVVvV','VVVVVVVV','VVvVVVVV','VVVVVVVV','VVVVVVVV','VVVVVVVV']};
-  const L={H:['101','101','111','101','101'],A:['010','101','111','101','101'],L:['100','100','100','100','111'],C:['111','100','100','100','111'],Y:['101','101','010','010','010'],O:['111','101','101','101','111'],N:['111','101','101','101','101'],V:['101','101','101','101','010'],E:['111','100','110','100','111'],F:['111','100','110','100','100'],I:['1','1','1','1','1'],D:['110','101','101','101','110']};
+  const L={H:['101','101','111','101','101'],A:['010','101','111','101','101'],L:['100','100','100','100','111'],C:['111','100','100','100','111'],Y:['101','101','010','010','010'],O:['111','101','101','101','111'],N:['110','101','101','101','101'],V:['101','101','101','101','010'],E:['111','100','110','100','111'],F:['111','100','110','100','100'],I:['1','1','1','1','1'],D:['110','101','101','101','110'],X:['101','101','010','101','101'],G:['111','100','101','101','111'],P:['111','101','111','100','100'],R:['110','101','110','101','101'],M:['101','111','111','101','101'],U:['101','101','101','101','111'],S:['111','100','111','001','111'],T:['111','010','010','010','010']};
   const px=(x,c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(Math.round(a),Math.round(b),w,h)};
   function put(x,k,X,Y,a=1){const o=x.globalAlpha;x.globalAlpha=o*a;A[k].forEach((r,j)=>{[...r].forEach((c,i)=>{if(P[c])px(x,P[c],X+i,Y+j)})});x.globalAlpha=o}
   function word(x,s,X,Y,c){for(const q of s){const m=L[q];if(!m){X+=3;continue}m.forEach((r,j)=>[...r].forEach((b,i)=>b==='1'&&px(x,c,X+i,Y+j)));X+=m[0].length+1}}

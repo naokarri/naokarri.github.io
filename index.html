@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Night Arcade</title>
-<meta name="claude:search" content="A virtual arcade cabinet drawn in pixel art, holding nine original retro games. Move the joystick with WASD or the arrow keys and press the four buttons with I, J, K and L; the stick tilts and the buttons sink as you play. Boss rush, climbing, trading floor, diving, stealth, duelling, casino, fashion and a space shooter. Works with a keyboard or by touch.">
+<meta name="claude:search" content="A virtual arcade cabinet drawn in pixel art, holding ten original retro games. Move the joystick with WASD or the arrow keys and press the four buttons with I, J, K and L; the stick tilts and the buttons sink as you play. Boss rush, climbing, trading floor, diving, stealth, duelling, casino, fashion, a space shooter and a getaway driver. Works with a keyboard or by touch.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Nine free retro pixel-art games in one arcade machine. No sign-up, no downloads: grab the joystick and press start.">
+<meta name="description" content="Ten free retro pixel-art games in one arcade machine. No sign-up, no downloads: grab the joystick and press start.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+10&family=Pixelify+Sans:wght@400;600&display=swap">
 <style>
@@ -31,7 +31,7 @@ h1,h2,p{margin:0;font-weight:400}h1,h2{font-family:"Jersey 10",monospace;line-he
 #list header{grid-column:1/-1;text-align:center}#list h1{font-size:calc(var(--f)*6.6);color:var(--gold)}#when{font-size:max(12px,calc(var(--f)*2.3));line-height:1.2;margin-top:.5em;color:#c2b0cc}
 #list.wake{animation:wake .45s steps(9)}@keyframes wake{0%{transform:scale(1,.01);filter:brightness(4)}45%{transform:scale(1,1.02);filter:brightness(2.2)}100%{transform:none;filter:none}}
 #intro{position:absolute;inset:0;width:100%;height:100%}#dark{position:absolute;inset:0;display:grid;place-items:center;background:#050409;font:400 max(24px,5cqmin)/1 "Jersey 10",monospace;color:#8c78a8;text-align:center;padding:20px}#dark p{animation:bl 1.4s steps(1) infinite}
-#games{list-style:none;margin:0;padding:0;overflow:hidden;min-height:0;max-height:100%;font:400 calc(var(--f)*3.35)/1 "Jersey 10",monospace;align-self:center}
+#games{list-style:none;margin:0;padding:0;overflow:hidden;min-height:0;max-height:100%;font:400 calc(var(--f)*2.98)/1 "Jersey 10",monospace;align-self:center}
 #games li{padding:.05em .4em .14em;white-space:nowrap;color:#bba8cc}#games .on{background:var(--gold);color:var(--ink)}
 #info{display:grid;align-content:center;min-height:0;overflow:hidden;padding:4px;gap:calc(var(--f)*1.4)}#info img{width:auto;height:auto;max-width:100%;max-height:44cqh;aspect-ratio:8/5;justify-self:start;object-fit:cover;image-rendering:pixelated;box-shadow:0 0 0 calc(var(--f)*.45) #000;display:block}
 #tag{color:var(--teal);font-size:calc(var(--f)*2.7);line-height:1.1}#blurb{font-size:calc(var(--f)*2.35);line-height:1.3;color:#e6d8e4;min-height:5.2em}
@@ -76,7 +76,7 @@ const RED=['#5a1024','#9c1c34','#dc3448','#ff7a70','#ffd8c0'],STEEL=['#1c1a28','
 const BT={i:{c:['#7a4a10','#c8901c','#ffcf3f','#fff0a0']},j:{c:['#70142c','#c02c48','#ff5a6e','#ffb0a8']},k:{c:['#0c4a48','#18887c','#2fc4b2','#a0f4e0']},l:{c:['#3a2470','#6a4cb8','#a88cf0','#e0d0ff']}},OFF=['#1a1626','#282238','#3a3350','#4c4466'];
 
 /* ================= layout: everything is measured in chunky pixels ================= */
-const room=$('room'),R=room.getContext('2d'),base=document.createElement('canvas'),S=base.getContext('2d'),rear=document.createElement('canvas'),V=rear.getContext('2d');let P=3,L={},cur=0,game=null;
+const room=$('room'),R=room.getContext('2d'),base=document.createElement('canvas'),S=base.getContext('2d'),rear=document.createElement('canvas'),V=rear.getContext('2d'),shade=document.createElement('canvas');let P=3,L={},cur=0,game=null;
 const at=(e,x,y,w,h)=>{e.style.left=x*P+'px';e.style.top=y*P+'px';if(w){e.style.width=w*P+'px';e.style.height=h*P+'px'}};
 function size(){const w=innerWidth,h=innerHeight,tall=w/h<1.05;P=Math.max(2,Math.round(Math.min(w/(tall?200:420),h/(tall?400:235))));const vw=Math.ceil(w/P),vh=Math.ceil(h/P);
   room.width=base.width=rear.width=vw;room.height=base.height=rear.height=vh;room.style.width=vw*P+'px';room.style.height=vh*P+'px';
@@ -86,7 +86,7 @@ function size(){const w=innerWidth,h=innerHeight,tall=w/h<1.05;P=Math.max(2,Math
   const br=tall?12:9,gx=tall?31:26,mid=vw/2,pw=cw+fl*2,jx=Math.round(tall?vw*.2:mid-Math.min(pw*.3,120)),bx=Math.round(tall?vw*.68:mid+Math.min(pw*.25,96)),b1=py+(tall?20:14),b2=py+(tall?48:36);
   L={vw,vh,mq,ph,rim,sw,sh,cx,cw,sy,sx:cx+rim,py,fl,br,jx,jy:py+(tall?44:29),jr:tall?21:17,tall,b:{i:[bx+(tall?0:0),b1],j:[bx-gx,b2],k:[bx,b2+(tall?3:2)],l:[bx+gx,b2]},s:[Math.round(mid-18),py+19],e:[Math.round(mid-18),py+39]};
   if(tall){L.s=[Math.max(18,L.jx-9),py+ph-13];L.e=[L.s[0]+34,L.s[1]]}
-  paint();at($('screen'),L.sx,L.sy,sw,sh);at($('name'),cx,0,cw,mq+3);$('name').style.fontSize=mq*.86*P+'px';at($('hint'),cx,L.sy+sh+3,cw,hn);
+  paint();shade.width=vw;shade.height=vh;{const q=shade.getContext('2d');q.drawImage(base,0,0);q.globalCompositeOperation='source-in';q.fillStyle='#06040c';q.fillRect(0,0,vw,vh)}at($('screen'),L.sx,L.sy,sw,sh);at($('name'),cx,0,cw,mq+3);$('name').style.fontSize=mq*.86*P+'px';at($('hint'),cx,L.sy+sh+3,cw,hn);
   at($('joy'),L.jx-L.jr-5,L.jy-L.jr-9,L.jr*2+10,L.jr*2+14);for(const k in L.b){const[x,y]=L.b[k];at($('b'+k),x-br,y-br,br*2+1,br*2+1);$('b'+k).style.fontSize=br*1.25*P+'px'}
   const cs=Math.max(15,Math.min(24,6.6*P));for(const k in L.b){const[x,y]=L.b[k];const c=$('c'+k);c.style.fontSize=cs+'px';if(k==='i'){at(c,x+br+4,y-3);c.style.transform='none'}else at(c,x,y+br+4)}
   for(const k of'se'){at($('b'+k),L[k][0]-13,L[k][1]-5,27,11);$('b'+k).style.fontSize=6.6*P+'px'}layer();fit();dirty=true}
@@ -170,7 +170,7 @@ function draw(t){const x=R;x.drawImage(rear,0,0);rearLive(t,x);x.drawImage(base,
   // bulbs chasing round the marquee
   const n=Math.floor(cw/9),o=(cw-(n-1)*9)/2;for(let i=0;i<n;i++){const lit=lamp>.5&&(calm||(i+bulb)%3!==0);for(const y of[2,mq+1])B(x,lit?'#fff4b0':'#a8542c',cx+o+i*9,y,2,2)}
   // unlit when it is off, and a little dimmer in the small hours
-  const dim=1-lamp,nt=ph0==='late'?.2:ph0==='last'?.08:0,veil=(a,X,Y,w,h)=>{if(a>.01){x.globalAlpha=a;B(x,'#06040c',X,Y,w,h);x.globalAlpha=1}};veil(Math.max(nt*.7,dim*.82),cx-2,0,cw+4,mq+4);veil(Math.max(nt,dim*.45),cx-L.fl-2,mq+4,cw+L.fl*2+4,L.vh);$('name').style.opacity=.16+lamp*.84}
+  const dim=1-lamp,nt=ph0==='late'?.2:ph0==='last'?.08:0,veil=(a,X,Y,w,h)=>{if(a>.01){x.globalAlpha=a;B(x,'#06040c',X,Y,w,h);x.globalAlpha=1}};veil(dim*.6,cx-2,0,cw+4,mq+4);const va=Math.max(nt,dim*.45);if(va>.01){x.globalAlpha=va;x.drawImage(shade,0,0);x.globalAlpha=1}$('name').style.opacity=.16+lamp*.84}
 
 /* The controls are pixel sprites drawn once, then moved on a layer at full screen resolution.
    So the art stays chunky while the motion is smooth, with squash, overshoot and glow. */
